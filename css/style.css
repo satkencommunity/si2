@@ -1,4 +1,8 @@
 
+/* =========================
+   CONFIGURACIÓN GENERAL
+========================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -12,7 +16,9 @@ body {
     overflow: hidden;
 }
 
-/* INTRO */
+/* =========================
+   INTRO
+========================= */
 
 .intro {
     position: fixed;
@@ -23,10 +29,8 @@ body {
     align-items: center;
     z-index: 10;
     overflow: hidden;
-    animation: backgroundFade 5s forwards;
+    opacity: 1;
 }
-
-/* BURBUJAS */
 
 .bubbles {
     position: absolute;
@@ -45,8 +49,6 @@ body {
     transform: translate(-50%, -50%) scale(0);
     animation: expand 2.8s ease-out forwards;
 }
-
-/* Colores */
 
 .b1 { background: #0038b8; animation-delay: 0s; }
 .b2 { background: #fff; animation-delay: .2s; }
@@ -89,39 +91,12 @@ body {
     background: #0038b8;
 }
 
-.top {
-    top: 12%;
-}
-
-.bottom {
-    bottom: 12%;
-}
+.top { top: 12%; }
+.bottom { bottom: 12%; }
 
 .star {
     width: 27%;
     height: auto;
-}
-
-/* CONTENIDO */
-
-#content {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    opacity: 0;
-    transition: opacity 1s ease;
-}
-
-#content h1 {
-    font-size: clamp(40px, 8vw, 80px);
-}
-
-#content p {
-    color: #aaa;
 }
 
 /* ANIMACIONES */
@@ -159,18 +134,401 @@ body {
     }
 }
 
-@keyframes backgroundFade {
-    0%, 75% {
-        background: #000;
-    }
-
-    100% {
-        background: transparent;
-    }
-}
-
 .intro.hide {
     opacity: 0;
     visibility: hidden;
     transition: opacity 1s ease, visibility 1s;
+}
+
+/* =========================
+   CONTENIDO
+========================= */
+
+#content {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+/* =========================
+   SLIDESHOW
+========================= */
+
+.slideshow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+}
+
+.slide.active {
+    opacity: 1;
+}
+
+.slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+}
+
+.slide.active img {
+    animation: slowZoom 10s ease-in-out forwards;
+}
+
+@keyframes slowZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.12);
+    }
+}
+
+/* OSCURECER FONDO */
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* =========================
+   REPRODUCTOR
+========================= */
+
+.music-player {
+    position: fixed;
+    left: 50%;
+    bottom: 25px;
+    transform: translateX(-50%);
+
+    width: min(95%, 1050px);
+    min-height: 95px;
+
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    align-items: center;
+    gap: 20px;
+
+    padding: 15px 25px;
+
+    background: rgba(18, 18, 18, .88);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 15px;
+
+    z-index: 5;
+
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+/* =========================
+   INFORMACIÓN DE CANCIÓN
+========================= */
+
+.track-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.track-cover {
+    width: 58px;
+    height: 58px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #282828;
+}
+
+.track-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.track-title {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.track-artist {
+    color: #b3b3b3;
+    font-size: 12px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.like-btn {
+    margin-left: auto;
+    color: #b3b3b3;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.like-btn.active {
+    color: #1ed760;
+}
+
+/* =========================
+   CONTROLES CENTRALES
+========================= */
+
+.player-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.icon-btn {
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    background: transparent;
+    color: #b3b3b3;
+
+    cursor: pointer;
+    transition: color .2s, transform .2s;
+}
+
+.icon-btn:hover {
+    color: #fff;
+    transform: scale(1.12);
+}
+
+.icon-btn svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.secondary-btn.active {
+    color: #1ed760;
+}
+
+.secondary-btn.active::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #1ed760;
+    border-radius: 50%;
+    transform: translateY(12px);
+}
+
+/* BOTÓN PLAY */
+
+.play-btn {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #fff;
+    color: #000;
+
+    cursor: pointer;
+    transition: transform .2s, background .2s;
+}
+
+.play-btn:hover {
+    transform: scale(1.08);
+    background: #1ed760;
+}
+
+.play-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.play-btn svg path {
+    stroke: none;
+}
+
+/* =========================
+   BARRA DE PROGRESO
+========================= */
+
+.progress-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.time {
+    color: #b3b3b3;
+    font-size: 10px;
+    min-width: 30px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-bar,
+.volume-bar {
+    appearance: none;
+    -webkit-appearance: none;
+
+    height: 4px;
+    border-radius: 10px;
+    outline: none;
+
+    background: #535353;
+    cursor: pointer;
+}
+
+.progress-bar {
+    width: 100%;
+}
+
+.progress-bar::-webkit-slider-thumb,
+.volume-bar::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+    background: #fff;
+
+    opacity: 0;
+    transition: opacity .2s;
+}
+
+.progress-bar:hover::-webkit-slider-thumb,
+.volume-bar:hover::-webkit-slider-thumb {
+    opacity: 1;
+}
+
+.progress-bar::-moz-range-thumb,
+.volume-bar::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+}
+
+/* =========================
+   VOLUMEN
+========================= */
+
+.player-extra {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.volume-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.volume-bar {
+    width: 95px;
+}
+
+/* =========================
+   MÓVILES
+========================= */
+
+@media (max-width: 700px) {
+
+    .music-player {
+        width: calc(100% - 24px);
+        bottom: 12px;
+
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+
+        padding: 12px;
+    }
+
+    .track-info {
+        grid-column: 1 / -1;
+    }
+
+    .track-cover {
+        width: 48px;
+        height: 48px;
+    }
+
+    .player-center {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .player-extra {
+        display: none;
+    }
+
+    .controls {
+        gap: 25px;
+    }
+
+    .progress-container {
+        gap: 7px;
+    }
+
+    .flag-container {
+        width: 85vw;
+    }
+}
+
+@media (max-width: 380px) {
+    .controls {
+        gap: 17px;
+    }
+
+    .track-title {
+        font-size: 13px;
+    }
 }

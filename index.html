@@ -1,16 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Israel Animation</title>
+    <meta name="theme-color" content="#000000">
+    <title>Israel</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
+    <!-- INTRO ANIMADA -->
     <div class="intro" id="intro">
-
         <div class="bubbles">
             <span class="bubble b1"></span>
             <span class="bubble b2"></span>
@@ -29,26 +31,189 @@
 
                 <svg class="star" viewBox="0 0 100 100">
                     <path d="M50 7 L90 78 H10 Z"
-                          fill="none"
-                          stroke="#0038b8"
-                          stroke-width="7"/>
+                        fill="none" stroke="#0038b8" stroke-width="7"/>
                     <path d="M50 93 L10 22 H90 Z"
-                          fill="none"
-                          stroke="#0038b8"
-                          stroke-width="7"/>
+                        fill="none" stroke="#0038b8" stroke-width="7"/>
                 </svg>
 
                 <div class="stripe bottom"></div>
             </div>
         </div>
-
     </div>
 
+    <!-- CONTENIDO PRINCIPAL -->
     <main id="content">
-        <h1>Shalom.</h1>
-        <p>Bienvenido a nuestra página.</p>
+
+        <!-- SLIDESHOW (CORREGIDO: las imágenes están en src/img y son .png) -->
+        <div class="slideshow">
+            <div class="slide active">
+                <img src="src/img/1.png" alt="Paisaje de Israel">
+            </div>
+
+            <div class="slide">
+                <img src="src/img/2.png" alt="Paisaje de Israel">
+            </div>
+
+            <div class="slide">
+                <img src="src/img/3.png" alt="Paisaje de Israel">
+            </div>
+
+            <div class="overlay"></div>
+        </div>
+
+        <!-- REPRODUCTOR -->
+        <section class="music-player" aria-label="Reproductor de música">
+
+            <!-- INFORMACIÓN DE LA CANCIÓN -->
+            <div class="track-info">
+
+                <!-- CORREGIDO: sin src fijo (antes apuntaba a covers/tv-girl.jpg, que no existe).
+                     El src lo pone script.js según la canción. -->
+                <img
+                    id="cover-image"
+                    class="track-cover"
+                    alt="Portada de la canción"
+                    style="visibility: hidden;"
+                >
+
+                <div class="track-text">
+                    <span id="music-title" class="track-title">
+                        Cargando...
+                    </span>
+
+                    <span id="music-artist" class="track-artist">
+                        &nbsp;
+                    </span>
+                </div>
+
+                <button
+                    id="like-btn"
+                    class="icon-btn like-btn"
+                    aria-label="Marcar como favorita"
+                    title="Favorita"
+                >
+                    ♥
+                </button>
+            </div>
+
+            <!-- CONTROLES CENTRALES -->
+            <div class="player-center">
+
+                <div class="controls">
+
+                    <button
+                        id="shuffle-btn"
+                        class="icon-btn secondary-btn"
+                        aria-label="Reproducción aleatoria"
+                        title="Aleatorio"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M16 3h5v5M4 20l6-6M15 9l6-6M16 16h5v5M4 4l5 5M15 15l6 6"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="prev-btn"
+                        class="icon-btn"
+                        aria-label="Canción anterior"
+                        title="Anterior"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 20 9 12l10-8v16ZM5 19V5"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="play-btn"
+                        class="play-btn"
+                        aria-label="Reproducir"
+                        title="Reproducir"
+                    >
+                        <svg id="play-icon" viewBox="0 0 24 24">
+                            <path d="M7 4v16l13-8z"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="next-btn"
+                        class="icon-btn"
+                        aria-label="Siguiente canción"
+                        title="Siguiente"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="m5 4 10 8-10 8V4ZM19 5v14"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="repeat-btn"
+                        class="icon-btn secondary-btn"
+                        aria-label="Repetir"
+                        title="Repetir"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <!-- BARRA DE PROGRESO -->
+                <div class="progress-container">
+
+                    <span id="current-time" class="time">0:00</span>
+
+                    <input
+                        type="range"
+                        id="progress-bar"
+                        class="progress-bar"
+                        min="0"
+                        max="100"
+                        value="0"
+                        step="0.1"
+                        aria-label="Progreso de la canción"
+                    >
+
+                    <span id="duration" class="time">0:00</span>
+
+                </div>
+            </div>
+
+            <!-- VOLUMEN -->
+            <div class="player-extra">
+
+                <button
+                    id="mute-btn"
+                    class="icon-btn volume-icon"
+                    aria-label="Silenciar"
+                    title="Silenciar"
+                >
+                    <svg id="volume-icon" viewBox="0 0 24 24">
+                        <path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+                    </svg>
+                </button>
+
+                <input
+                    type="range"
+                    id="volume-bar"
+                    class="volume-bar"
+                    min="0"
+                    max="1"
+                    value="0.7"
+                    step="0.01"
+                    aria-label="Volumen"
+                >
+
+            </div>
+
+            <!-- AUDIO -->
+            <audio id="audio" preload="metadata"></audio>
+
+        </section>
+
     </main>
 
     <script src="scripts/script.js"></script>
+
 </body>
 </html>
