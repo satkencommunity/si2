@@ -95,10 +95,11 @@
             <div class="qa-list">
 
                 <details class="qa-item" open>
+                    <img class="qa-decoration" src="src/img/icons/3ea6c1d1ca0ad7b2a6120a869c7da456.png" alt="" aria-hidden="true">
                     <summary>¿Te duele el cutete va?</summary>
                     <div class="qa-answer">
                         <div class="qa-options" role="radiogroup" aria-label="Respuestas">
-                            <button type="button" class="qa-option qa-option-selected" role="radio" aria-checked="true">OMGG SUPER SI!!!!!!!</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">OMGG SUPER SI!!!!!!!</button>
                             <button type="button" class="qa-option" role="radio" aria-checked="false">ALA COMO SABES 😭</button>
                             <button type="button" class="qa-option" role="radio" aria-checked="false">NOOOOOO QUE TE PASA</button>
                         </div>
@@ -106,6 +107,7 @@
                 </details>
 
                 <details class="qa-item">
+                    <img class="qa-decoration" src="src/img/icons/4f9ca4245a9499dcb1d558aaa1e06417.png" alt="" aria-hidden="true">
                     <summary>¿Quién es la persona más kawai?</summary>
                     <div class="qa-answer">
                         <div class="qa-options" role="radiogroup" aria-label="Respuestas">
@@ -116,6 +118,7 @@
                 </details>
 
                 <details class="qa-item">
+                    <img class="qa-decoration" src="src/img/icons/5b071e3a762e3f38ee885a1fd12f838a.png" alt="" aria-hidden="true">
                     <summary>¿Se pregunta?</summary>
                     <div class="qa-answer">
                         <p>¿Qué se siente vivir en una sociedad donde puedes tener el celular de gama alta, los audífonos con cancelación de ruido para no escuchar tus propios pensamientos, la cuenta de Spotify al día con la playlist que armaste llorando, el historial de búsquedas lleno de tutoriales de «cómo superar a alguien que nunca fue nada tuyo», el orgullo intacto porque no le has vuelto a escribir desde el martes a las 11:42 p. m. y el futuro profesional resuelto... para al final del día tenerlo todo, menos a ella?</p>
@@ -128,6 +131,7 @@
                 </details>
 
                 <details class="qa-item">
+                    <img class="qa-decoration" src="src/img/icons/88f9e09e4a917e3f6f78b3378bbc2b99.png" alt="" aria-hidden="true">
                     <summary>¿Al final no eres especial y eres tonto como todo el mundo?</summary>
                     <div class="qa-answer">
                         <div class="qa-options" role="radiogroup" aria-label="Respuestas">
@@ -139,6 +143,7 @@
                 </details>
 
                 <details class="qa-item">
+                    <img class="qa-decoration" src="src/img/icons/250e5c30d4b6607b3335f8f0799faf48.png" alt="" aria-hidden="true">
                     <summary>Dejando las bromas a pesar de todo, ¿qué has de pensar de mí?</summary>
                     <div class="qa-answer">
                         <div class="qa-options" role="radiogroup" aria-label="Respuestas">
@@ -161,7 +166,6 @@
 
         <!-- REPRODUCTOR -->
         <section class="music-player" aria-label="Reproductor de música">
-
             <!-- INFORMACIÓN DE LA CANCIÓN -->
             <div class="track-info">
 
@@ -181,24 +185,6 @@
                         &nbsp;
                     </span>
                 </div>
-
-                <!-- LISTA DE REPRODUCCIÓN -->
-                <button
-                    id="playlist-btn"
-                    class="ext-btn"
-                    type="button"
-                    aria-label="Ver lista de reproducción"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                    aria-controls="playlist-panel"
-                    title="Lista de reproducción"
-                >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 6h12M3 12h12M3 18h8"/>
-                        <circle cx="18" cy="17" r="2.5"/>
-                        <path d="M20.5 17V6"/>
-                    </svg>
-                </button>
 
                 <!-- EXPANDIR (solo se ve con el reproductor achicado) -->
                 <button
@@ -274,6 +260,24 @@
                         </svg>
                     </button>
 
+                    <!-- LISTA DE REPRODUCCIÓN -->
+                    <button
+                        id="playlist-btn"
+                        class="ext-btn"
+                        type="button"
+                        aria-label="Ver lista de reproducción"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="playlist-panel"
+                        title="Lista de reproducción"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 6h12M3 12h12M3 18h8"/>
+                            <circle cx="18" cy="17" r="2.5"/>
+                            <path d="M20.5 17V6"/>
+                        </svg>
+                    </button>
+
                 </div>
 
                 <!-- BARRA DE PROGRESO -->
@@ -341,6 +345,10 @@
             <audio id="audio" preload="metadata"></audio>
 
         </section>
+
+        <div class="player-art" aria-hidden="true" hidden>
+            <img id="player-art-image" alt="">
+        </div>
 
     </main>
 

@@ -223,9 +223,7 @@ body {
 
     padding: 15px 25px;
 
-    background:
-        linear-gradient(rgba(18, 18, 18, .45), rgba(18, 18, 18, .82)),
-        url("../src/img/player-bg.png") center 36% / cover no-repeat;
+    background: rgba(18, 18, 18, .88);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
 
@@ -235,6 +233,30 @@ body {
     z-index: 5;
 
     box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+.player-art {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    z-index: 4;
+    width: min(520px, 58vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.player-art img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 22px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
+}
+
+.player-art[hidden] {
+    display: none;
 }
 
 /* =========================
@@ -249,12 +271,14 @@ body {
 }
 
 .track-cover {
-    width: 58px;
-    height: 58px;
-    border-radius: 7px;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #282828;
+    display: none;
+}
+
+#playlist-btn {
+    position: static;
+    width: 28px;
+    height: 28px;
+    margin: 0;
 }
 
 .track-text {

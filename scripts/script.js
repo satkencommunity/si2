@@ -137,6 +137,8 @@
     const audio = document.getElementById("audio");
 
     const coverImage = document.getElementById("cover-image");
+    const playerArt = document.querySelector(".player-art");
+    const playerArtImage = document.getElementById("player-art-image");
     const musicTitle = document.getElementById("music-title");
     const musicArtist = document.getElementById("music-artist");
 
@@ -577,6 +579,22 @@
             return;
         }
 
+        if (document.body.classList.contains("player-mini") && playerArt && playerArtImage) {
+            playerArtImage.onload = null;
+            playerArtImage.onerror = null;
+            playerArtImage.src = `${gifUrl}?t=${Date.now()}`;
+            playerArtImage.alt = `GIF de ${artist}`;
+            playerArt.hidden = false;
+
+            clearTimeout(gifTimer);
+            gifTimer = setTimeout(() => {
+                updatePlayerArt();
+            }, GIF_DURATION);
+
+            log("Mostrando gif cerrado de", artist, "→", fileNameOf(gifUrl));
+            return;
+        }
+
         songGifImg.onload = () => {
             if (token !== gifToken) return;
 
@@ -829,6 +847,24 @@
         };
     }
 
+    async function updatePlayerArt() {
+        if (!playerArt || !playerArtImage) return;
+
+        const song = playlist[currentSong];
+        if (song.artist === "PH0NK1DD") {
+            playerArtImage.src = `${toUrl("src/gifs/ph0nk1dd.gif")}?t=${Date.now()}`;
+            playerArtImage.alt = "Imagen de PH0NK1DD";
+            playerArt.hidden = false;
+        } else if (song.cover) {
+            playerArtImage.src = toUrl(song.cover);
+            playerArtImage.alt = `Portada grande de ${song.artist}`;
+            playerArt.hidden = false;
+        } else {
+            playerArtImage.removeAttribute("src");
+            playerArt.hidden = true;
+        }
+    }
+
     function setMiniMode(mini) {
         const isMini = document.body.classList.contains("player-mini");
 
@@ -839,6 +875,7 @@
         const first = player.getBoundingClientRect();
 
         document.body.classList.toggle("player-mini", mini);
+        updatePlayerArt();
 
         if (qaSection) {
             qaSection.setAttribute("aria-hidden", String(!mini));
@@ -886,6 +923,8 @@
         musicTitle.textContent = song.name;
         musicArtist.textContent = song.artist;
 
+        updatePlayerArt();
+
         if (song.cover) {
             coverImage.src = toUrl(song.cover);
             coverImage.style.visibility = "visible";
@@ -918,6 +957,11 @@
 
         warn("No se pudo cargar la portada:", coverImage.src);
         coverImage.style.visibility = "hidden";
+        if (playerArt) playerArt.hidden = true;
+    });
+
+    playerArtImage?.addEventListener("error", () => {
+        if (playerArt) playerArt.hidden = true;
     });
 
 
@@ -1402,6 +1446,8 @@
 
                     option.classList.add("qa-option-selected");
                     option.setAttribute("aria-checked", "true");
+                    const nextButton = qaSection.querySelector(".qa-next");
+                    if (nextButton) nextButton.disabled = false;
 
                     const item = option.closest(".qa-item");
                     if (!item) return;
@@ -1438,17 +1484,39 @@
 
             counter.textContent = `${currentIndex + 1} / ${items.length}`;
             prevButton.disabled = currentIndex === 0;
-            nextButton.disabled = currentIndex === items.length - 1;
+            const answered = !!items[currentIndex].querySelector('.qa-option[aria-checked="true"]');
+            nextButton.disabled = currentIndex === items.length - 1 || !answered;
 
             items[currentIndex].querySelector("summary")?.focus({ preventScroll: true });
         }
 
+        function currentQuestionAnswered() {
+            return !!items[currentIndex].querySelector('.qa-option[aria-checked="true"]');
+        }
+
+        function goNext() {
+            if (!currentQuestionAnswered()) {
+                items[currentIndex].querySelector(".qa-options")?.animate(
+                    [
+                        { transform: "translateX(0)" },
+                        { transform: "translateX(-8px)" },
+                        { transform: "translateX(8px)" },
+                        { transform: "translateX(0)" }
+                    ],
+                    { duration: 260 }
+                );
+                return;
+            }
+
+            showQuestion(currentIndex + 1);
+        }
+
         prevButton.addEventListener("click", () => showQuestion(currentIndex - 1));
-        nextButton.addEventListener("click", () => showQuestion(currentIndex + 1));
+        nextButton.addEventListener("click", goNext);
 
         qaSection.addEventListener("keydown", (event) => {
             if (event.key === "ArrowLeft") showQuestion(currentIndex - 1);
-            if (event.key === "ArrowRight") showQuestion(currentIndex + 1);
+            if (event.key === "ArrowRight") goNext();
         });
 
         showQuestion(0);
