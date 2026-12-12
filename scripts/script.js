@@ -7,9 +7,12 @@
        Con DEBUG = true:
          - loguea los eventos del audio en la consola
          - al cargar la página corre un diagnóstico que revisa
-           si existen todos los audios y portadas
+           si existen los audios, portadas, gifs e imágenes
          - podés correrlo a mano en la consola con:
            playerDebug.runDiagnostics()
+         - también podés probar cosas a mano, por ejemplo:
+           playerDebug.showArtistGif("Laufey")
+           playerDebug.setMiniMode(true)
     ========================================== */
 
     const DEBUG = true;
@@ -18,6 +21,26 @@
         if (DEBUG) console.log("[player]", ...args);
     };
     const warn = (...args) => console.warn("[player]", ...args);
+
+
+    /* ==========================================
+       CONFIGURACIÓN DE LOS GIFS
+       Un gif por artista. Poné tus gifs en la carpeta src/gifs/
+       con estos nombres (o cambiá las rutas de acá abajo).
+       La clave tiene que ser IGUAL al campo "artist" de la playlist.
+    ========================================== */
+
+    const GIF_DURATION = 4000; // cuánto tiempo se ve el gif (en milisegundos)
+
+    const artistGifs = {
+        "PH0NK1DD": "src/gifs/ph0nk1dd.gif",
+        "Perfecto Miserable": "src/gifs/perfecto-miserable.gif",
+        "Depresión Sonora": "src/gifs/depresion-sonora.gif",
+        "Harry Styles": "src/gifs/harry-styles.gif",
+        "Laufey": "src/gifs/laufey.gif",
+        "Hatsune Miku": "src/gifs/hatsune-miku.gif",
+        "TV Girl": "src/gifs/tv-girl.gif"
+    };
 
 
     /* ==========================================
@@ -88,6 +111,7 @@
     const content = document.getElementById("content");
     const slides = document.querySelectorAll(".slide");
 
+    const player = document.querySelector(".music-player");
     const audio = document.getElementById("audio");
 
     const coverImage = document.getElementById("cover-image");
@@ -102,7 +126,6 @@
 
     const shuffleBtn = document.getElementById("shuffle-btn");
     const repeatBtn = document.getElementById("repeat-btn");
-    const likeBtn = document.getElementById("like-btn");
 
     const progressBar = document.getElementById("progress-bar");
     const currentTimeText = document.getElementById("current-time");
@@ -112,13 +135,29 @@
     const muteBtn = document.getElementById("mute-btn");
     const volumeIcon = document.getElementById("volume-icon");
 
+    // Nuevos
+    const closePlayerBtn = document.getElementById("close-player-btn");
+    const expandBtn = document.getElementById("expand-btn");
+    const qaSection = document.getElementById("qa-section");
+
+    const playlistBtn = document.getElementById("playlist-btn");
+    const playlistPanel = document.getElementById("playlist-panel");
+    const playlistList = document.getElementById("playlist-list");
+    const playlistCloseBtn = document.getElementById("playlist-close-btn");
+
+    const songGif = document.getElementById("song-gif");
+    const songGifImg = document.getElementById("song-gif-img");
+
+    const prefersReducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 
     /* ==========================================
        INTRO ANIMADA
-       CORREGIDO: además de la clase "hide", se anulan los clicks
-       de la intro por JS, así no tapa el reproductor aunque el CSS
-       no lo haga. Además hay un "seguro" por si el evento load
-       tarda demasiado, y se puede saltar con un click.
+       Además de la clase "hide", se anulan los clicks de la intro
+       por JS, así no tapa el reproductor aunque el CSS no lo haga.
+       Hay un "seguro" por si el evento load tarda demasiado,
+       y se puede saltar con un click.
     ========================================== */
 
     let introHidden = false;
@@ -152,7 +191,6 @@
     // Seguro: pase lo que pase, a los 9 segundos la intro se va.
     setTimeout(hideIntro, 9000);
 
-    // Click en la intro para saltarla.
     if (intro) {
         intro.addEventListener("click", hideIntro);
     }
@@ -237,11 +275,13 @@
     ========================================== */
 
     const requiredElements = {
-        audio, coverImage, musicTitle, musicArtist,
+        player, audio, coverImage, musicTitle, musicArtist,
         playBtn, playIcon, prevBtn, nextBtn,
-        shuffleBtn, repeatBtn, likeBtn,
+        shuffleBtn, repeatBtn,
         progressBar, currentTimeText, durationText,
-        volumeBar, muteBtn, volumeIcon
+        volumeBar, muteBtn, volumeIcon,
+        closePlayerBtn, expandBtn,
+        playlistBtn, playlistPanel, playlistList, playlistCloseBtn
     };
 
     const missingElements = Object.entries(requiredElements)
@@ -255,6 +295,14 @@
         );
         showStatus("Faltan elementos en el HTML: " + missingElements.join(", "));
         return;
+    }
+
+    if (!qaSection) {
+        warn("No se encontró #qa-section: no se van a mostrar las preguntas y respuestas.");
+    }
+
+    if (!songGif || !songGifImg) {
+        warn("No se encontró #song-gif / #song-gif-img: no se van a mostrar los gifs.");
     }
 
 
@@ -273,6 +321,9 @@
     let candidates = [];
     let candidateIndex = 0;
     let autoplayOnLoad = false;
+
+    let gifTimer = null;
+    let morphAnimation = null;
 
 
     /* ==========================================
@@ -332,6 +383,315 @@
 
 
     /* ==========================================
+       GIF DEL ARTISTA
+       Se muestra cuando cambia la canción (siguiente, anterior,
+       elegir de la lista o pasar sola a la próxima).
+       Si el gif no existe, simplemente no se muestra.
+    ========================================== */
+
+    function hideArtistGif() {
+        clearTimeout(gifTimer);
+
+        if (songGif) {
+            songGif.classList.remove("show");
+        }
+    }
+
+    function showArtistGif(artist) {
+        if (!songGif || !songGifImg) return;
+
+        const gifPath = artistGifs[artist];
+
+        if (!gifPath) {
+            log("No hay gif configurado para:", artist);
+            return;
+        }
+
+        hideArtistGif();
+
+        songGifImg.onload = () => {
+            songGif.classList.add("show");
+
+            gifTimer = setTimeout(hideArtistGif, GIF_DURATION);
+        };
+
+        songGifImg.onerror = () => {
+            warn("No se pudo cargar el gif:", gifPath);
+            hideArtistGif();
+        };
+
+        // El ?t=... hace que el gif arranque de cero cada vez.
+        songGifImg.src = `${toUrl(gifPath)}?t=${Date.now()}`;
+
+        log("Mostrando gif de", artist);
+    }
+
+
+    /* ==========================================
+       LISTA DE REPRODUCCIÓN
+    ========================================== */
+
+    function renderPlaylist() {
+        playlistList.innerHTML = "";
+
+        playlist.forEach((song, index) => {
+            const item = document.createElement("li");
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "playlist-item";
+            button.dataset.index = String(index);
+
+            let thumb;
+
+            if (song.cover) {
+                thumb = document.createElement("img");
+                thumb.className = "pl-thumb";
+                thumb.alt = "";
+                thumb.loading = "lazy";
+                thumb.src = toUrl(song.cover);
+
+                thumb.addEventListener("error", () => {
+                    thumb.style.visibility = "hidden";
+                });
+            } else {
+                thumb = document.createElement("div");
+                thumb.className = "pl-thumb";
+                thumb.textContent = "♪";
+            }
+
+            const text = document.createElement("span");
+            text.className = "pl-text";
+
+            const title = document.createElement("span");
+            title.className = "pl-title";
+            title.textContent = song.name;
+
+            const artist = document.createElement("span");
+            artist.className = "pl-artist";
+            artist.textContent = song.artist;
+
+            text.append(title, artist);
+
+            const eq = document.createElement("span");
+            eq.className = "eq";
+            eq.setAttribute("aria-hidden", "true");
+            eq.innerHTML = "<i></i><i></i><i></i>";
+
+            button.append(thumb, text, eq);
+
+            button.addEventListener("click", () => {
+                if (index === currentSong) {
+                    // Si tocás la canción actual, hace play / pausa.
+                    toggleMusic();
+                } else {
+                    loadSong(index, true);
+                }
+            });
+
+            item.appendChild(button);
+            playlistList.appendChild(item);
+        });
+    }
+
+    function updatePlaylistUI() {
+        playlistList.querySelectorAll(".playlist-item").forEach((item) => {
+            const isCurrent = Number(item.dataset.index) === currentSong;
+
+            item.classList.toggle("current", isCurrent);
+
+            if (isCurrent) {
+                item.setAttribute("aria-current", "true");
+            } else {
+                item.removeAttribute("aria-current");
+            }
+        });
+
+        playlistPanel.classList.toggle("is-playing", !audio.paused);
+    }
+
+    function positionPlaylistPanel() {
+        const playerRect = player.getBoundingClientRect();
+        const buttonRect = playlistBtn.getBoundingClientRect();
+
+        const panelWidth = playlistPanel.offsetWidth;
+
+        // El panel aparece arriba del reproductor, alineado con el botón.
+        const left = Math.min(
+            Math.max(12, buttonRect.left),
+            Math.max(12, window.innerWidth - panelWidth - 12)
+        );
+
+        playlistPanel.style.left = `${left}px`;
+        playlistPanel.style.right = "auto";
+        playlistPanel.style.bottom = `${Math.max(8, window.innerHeight - playerRect.top + 10)}px`;
+        playlistPanel.style.maxHeight =
+            `${Math.max(160, Math.min(window.innerHeight * 0.6, playerRect.top - 24))}px`;
+    }
+
+    function isPlaylistOpen() {
+        return !playlistPanel.hidden;
+    }
+
+    function openPlaylist() {
+        playlistPanel.hidden = false;
+        playlistBtn.setAttribute("aria-expanded", "true");
+
+        positionPlaylistPanel();
+        updatePlaylistUI();
+
+        // Deja a la vista la canción actual.
+        const current = playlistList.querySelector(".playlist-item.current");
+        if (current) current.scrollIntoView({ block: "nearest" });
+
+        log("Lista de reproducción abierta");
+    }
+
+    function closePlaylist() {
+        if (playlistPanel.hidden) return;
+
+        playlistPanel.hidden = true;
+        playlistBtn.setAttribute("aria-expanded", "false");
+
+        log("Lista de reproducción cerrada");
+    }
+
+    playlistBtn.addEventListener("click", () => {
+        if (isPlaylistOpen()) {
+            closePlaylist();
+        } else {
+            openPlaylist();
+        }
+    });
+
+    playlistCloseBtn.addEventListener("click", () => {
+        closePlaylist();
+        playlistBtn.focus({ preventScroll: true });
+    });
+
+    // Click afuera o Escape cierran la lista.
+    document.addEventListener("click", (event) => {
+        if (!isPlaylistOpen()) return;
+
+        if (playlistPanel.contains(event.target) || playlistBtn.contains(event.target)) {
+            return;
+        }
+
+        closePlaylist();
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isPlaylistOpen()) {
+            closePlaylist();
+            playlistBtn.focus({ preventScroll: true });
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (isPlaylistOpen()) positionPlaylistPanel();
+    });
+
+
+    /* ==========================================
+       REPRODUCTOR ACHICADO (SALIR / EXPANDIR)
+       "Salir" achica el reproductor, lo manda abajo a la izquierda
+       y muestra la sección de preguntas y respuestas.
+       La música sigue sonando.
+    ========================================== */
+
+    // Animación: un rectángulo "fantasma" viaja de la posición vieja a la nueva.
+    function animateMorph(first, last) {
+        if (morphAnimation) {
+            morphAnimation.cancel();
+        }
+
+        const ghost = document.createElement("div");
+        ghost.className = "player-ghost";
+
+        Object.assign(ghost.style, {
+            left: `${first.left}px`,
+            top: `${first.top}px`,
+            width: `${first.width}px`,
+            height: `${first.height}px`
+        });
+
+        document.body.appendChild(ghost);
+
+        // El reproductor real se esconde mientras viaja el fantasma.
+        player.style.opacity = "0";
+
+        const finish = () => {
+            ghost.remove();
+            player.style.opacity = "";
+            player.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+            morphAnimation = null;
+        };
+
+        morphAnimation = ghost.animate(
+            [
+                {
+                    left: `${first.left}px`,
+                    top: `${first.top}px`,
+                    width: `${first.width}px`,
+                    height: `${first.height}px`
+                },
+                {
+                    left: `${last.left}px`,
+                    top: `${last.top}px`,
+                    width: `${last.width}px`,
+                    height: `${last.height}px`
+                }
+            ],
+            {
+                duration: 420,
+                easing: "cubic-bezier(.2,.8,.2,1)",
+                fill: "forwards"
+            }
+        );
+
+        morphAnimation.onfinish = finish;
+        morphAnimation.oncancel = () => {
+            ghost.remove();
+            player.style.opacity = "";
+        };
+    }
+
+    function setMiniMode(mini) {
+        const isMini = document.body.classList.contains("player-mini");
+
+        if (isMini === mini) return;
+
+        closePlaylist();
+
+        const first = player.getBoundingClientRect();
+
+        document.body.classList.toggle("player-mini", mini);
+
+        if (qaSection) {
+            qaSection.setAttribute("aria-hidden", String(!mini));
+        }
+
+        const last = player.getBoundingClientRect();
+
+        if (
+            !prefersReducedMotion &&
+            typeof player.animate === "function" &&
+            first.width > 0 && last.width > 0
+        ) {
+            animateMorph(first, last);
+        }
+
+        // El botón que tocaste desaparece, así que el foco pasa al otro.
+        (mini ? expandBtn : closePlayerBtn).focus({ preventScroll: true });
+
+        log(mini ? "Reproductor achicado" : "Reproductor agrandado");
+    }
+
+    closePlayerBtn.addEventListener("click", () => setMiniMode(true));
+    expandBtn.addEventListener("click", () => setMiniMode(false));
+
+
+    /* ==========================================
        CARGAR CANCIÓN
     ========================================== */
 
@@ -369,9 +729,11 @@
         progressBar.value = 0;
         setRangeProgress(progressBar, 0);
 
-        likeBtn.classList.remove("active");
+        updatePlaylistUI();
 
         if (autoplay) {
+            // Cambio de canción: se muestra el gif del artista.
+            showArtistGif(song.artist);
             safePlay();
         }
     }
@@ -460,6 +822,9 @@
             playBtn.setAttribute("aria-label", "Pausar");
             playBtn.title = "Pausar";
         }
+
+        // El ecualizador de la lista solo se mueve si está sonando.
+        playlistPanel.classList.toggle("is-playing", !audio.paused);
     }
 
     async function toggleMusic() {
@@ -693,15 +1058,6 @@
 
 
     /* ==========================================
-       FAVORITOS
-    ========================================== */
-
-    likeBtn.addEventListener("click", () => {
-        likeBtn.classList.toggle("active");
-    });
-
-
-    /* ==========================================
        EVENTOS DE LOS BOTONES
     ========================================== */
 
@@ -715,7 +1071,7 @@
     /* ==========================================
        DIAGNÓSTICO
        Revisa todo lo que suele romper el reproductor y
-       muestra una tabla en la consola.
+       muestra tablas en la consola.
     ========================================== */
 
     async function urlExists(url) {
@@ -748,9 +1104,13 @@
         }
 
         console.log("Soporte mp3 del navegador:", audio.canPlayType("audio/mpeg") || "NO");
+        console.log("Sección de preguntas:", qaSection ? "OK" : "FALTA #qa-section");
+        console.log("Overlay de gif:", songGif && songGifImg ? "OK" : "FALTA #song-gif");
 
-        const rows = [];
         let problems = 0;
+
+        // Audios y portadas
+        const songRows = [];
 
         for (const song of playlist) {
             const row = {
@@ -778,11 +1138,37 @@
                 problems++;
             }
 
-            rows.push(row);
+            songRows.push(row);
         }
 
-        console.table(rows);
+        console.table(songRows);
 
+        // Gifs de los artistas
+        const gifRows = [];
+
+        for (const [artist, gifPath] of Object.entries(artistGifs)) {
+            const exists = await urlExists(toUrl(gifPath));
+
+            gifRows.push({
+                artista: artist,
+                gif: exists ? "OK" : "NO ENCONTRADO",
+                ruta: gifPath
+            });
+
+            if (!exists) problems++;
+        }
+
+        console.table(gifRows);
+
+        // Artistas de la playlist sin gif configurado
+        const artistsWithoutGif = [...new Set(playlist.map((song) => song.artist))]
+            .filter((artist) => !artistGifs[artist]);
+
+        if (artistsWithoutGif.length > 0) {
+            warn("Artistas sin gif configurado:", artistsWithoutGif);
+        }
+
+        // Imágenes del slideshow
         const brokenSlides = [...document.querySelectorAll(".slide img")]
             .filter((img) => img.complete && img.naturalWidth === 0)
             .map((img) => img.getAttribute("src"));
@@ -801,7 +1187,7 @@
         }
 
         console.groupEnd();
-        return rows;
+        return { songRows, gifRows };
     }
 
     if (DEBUG) {
@@ -815,6 +1201,10 @@
         playlist,
         audio,
         loadSong,
+        setMiniMode,
+        openPlaylist,
+        closePlaylist,
+        showArtistGif,
         runDiagnostics
     };
 
@@ -822,6 +1212,8 @@
     /* ==========================================
        INICIALIZACIÓN
     ========================================== */
+
+    renderPlaylist();
 
     loadSong(0);
 

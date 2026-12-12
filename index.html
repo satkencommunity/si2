@@ -7,6 +7,8 @@
     <meta name="theme-color" content="#000000">
     <title>Israel</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- Estilos de lo nuevo (mini reproductor, preguntas, lista, gifs). Va DESPUÉS de style.css -->
+    <link rel="stylesheet" href="css/extras.css">
 </head>
 
 <body>
@@ -44,7 +46,7 @@
     <!-- CONTENIDO PRINCIPAL -->
     <main id="content">
 
-        <!-- SLIDESHOW (CORREGIDO: las imágenes están en src/img y son .png) -->
+        <!-- SLIDESHOW -->
         <div class="slideshow">
             <div class="slide active">
                 <img src="src/img/1.png" alt="Paisaje de Israel">
@@ -61,14 +63,69 @@
             <div class="overlay"></div>
         </div>
 
+        <!-- ==========================================
+             PREGUNTAS Y RESPUESTAS
+             Se muestra solo cuando el reproductor está
+             achicado a la izquierda.
+
+             Para agregar una pregunta, copiá un bloque
+             <details class="qa-item"> ... </details>
+             y cambiá el texto. Podés usar HTML normal
+             (links, <strong>, listas, imágenes, etc.)
+             dentro de la respuesta.
+        ========================================== -->
+        <section
+            id="qa-section"
+            class="qa-section"
+            aria-labelledby="qa-title"
+            aria-hidden="true"
+        >
+            <header class="qa-header">
+                <h2 id="qa-title">Preguntas y respuestas</h2>
+                <p class="qa-intro">
+                    PLACEHOLDER: acá podés escribir una introducción corta (o borrar este párrafo).
+                </p>
+            </header>
+
+            <div class="qa-list">
+
+                <details class="qa-item" open>
+                    <summary>Pregunta 1: escribí acá tu pregunta</summary>
+                    <div class="qa-answer">
+                        <p>Respuesta 1: escribí acá tu respuesta.</p>
+                    </div>
+                </details>
+
+                <details class="qa-item">
+                    <summary>Pregunta 2: escribí acá tu pregunta</summary>
+                    <div class="qa-answer">
+                        <p>Respuesta 2: escribí acá tu respuesta.</p>
+                    </div>
+                </details>
+
+                <details class="qa-item">
+                    <summary>Pregunta 3: escribí acá tu pregunta</summary>
+                    <div class="qa-answer">
+                        <p>Respuesta 3: escribí acá tu respuesta.</p>
+                    </div>
+                </details>
+
+                <details class="qa-item">
+                    <summary>Pregunta 4: escribí acá tu pregunta</summary>
+                    <div class="qa-answer">
+                        <p>Respuesta 4: escribí acá tu respuesta.</p>
+                    </div>
+                </details>
+
+            </div>
+        </section>
+
         <!-- REPRODUCTOR -->
         <section class="music-player" aria-label="Reproductor de música">
 
             <!-- INFORMACIÓN DE LA CANCIÓN -->
             <div class="track-info">
 
-                <!-- CORREGIDO: sin src fijo (antes apuntaba a covers/tv-girl.jpg, que no existe).
-                     El src lo pone script.js según la canción. -->
                 <img
                     id="cover-image"
                     class="track-cover"
@@ -86,13 +143,35 @@
                     </span>
                 </div>
 
+                <!-- LISTA DE REPRODUCCIÓN -->
                 <button
-                    id="like-btn"
-                    class="icon-btn like-btn"
-                    aria-label="Marcar como favorita"
-                    title="Favorita"
+                    id="playlist-btn"
+                    class="ext-btn"
+                    type="button"
+                    aria-label="Ver lista de reproducción"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="playlist-panel"
+                    title="Lista de reproducción"
                 >
-                    ♥
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h12M3 12h12M3 18h8"/>
+                        <circle cx="18" cy="17" r="2.5"/>
+                        <path d="M20.5 17V6"/>
+                    </svg>
+                </button>
+
+                <!-- EXPANDIR (solo se ve con el reproductor achicado) -->
+                <button
+                    id="expand-btn"
+                    class="ext-btn"
+                    type="button"
+                    aria-label="Agrandar reproductor"
+                    title="Agrandar reproductor"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                    </svg>
                 </button>
             </div>
 
@@ -179,7 +258,7 @@
                 </div>
             </div>
 
-            <!-- VOLUMEN -->
+            <!-- VOLUMEN + SALIR -->
             <div class="player-extra">
 
                 <button
@@ -204,6 +283,19 @@
                     aria-label="Volumen"
                 >
 
+                <!-- SALIR DEL REPRODUCTOR (lo achica y lo manda a la izquierda) -->
+                <button
+                    id="close-player-btn"
+                    class="ext-btn"
+                    type="button"
+                    aria-label="Salir del reproductor"
+                    title="Salir del reproductor"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"/>
+                    </svg>
+                </button>
+
             </div>
 
             <!-- AUDIO -->
@@ -212,6 +304,37 @@
         </section>
 
     </main>
+
+    <!-- LISTA DE REPRODUCCIÓN (el JS la llena con la playlist) -->
+    <aside
+        id="playlist-panel"
+        class="playlist-panel"
+        aria-label="Lista de reproducción"
+        hidden
+    >
+        <div class="playlist-header">
+            <h2>Lista de reproducción</h2>
+
+            <button
+                id="playlist-close-btn"
+                class="ext-btn"
+                type="button"
+                aria-label="Cerrar lista"
+                title="Cerrar"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                </svg>
+            </button>
+        </div>
+
+        <ol id="playlist-list" class="playlist-list"></ol>
+    </aside>
+
+    <!-- GIF DEL ARTISTA (aparece al cambiar de canción) -->
+    <div id="song-gif" class="song-gif" aria-hidden="true">
+        <img id="song-gif-img" alt="">
+    </div>
 
     <script src="scripts/script.js"></script>
 

@@ -1,0 +1,529 @@
+/* ==========================================
+   EXTRAS.CSS
+   Va DESPUÉS de style.css (ver index.html).
+   Contiene:
+     1. Botones nuevos (.ext-btn)
+     2. Reproductor achicado a la izquierda (body.player-mini)
+     3. Sección de preguntas y respuestas
+     4. Lista de reproducción
+     5. GIF del artista
+========================================== */
+
+
+/* ==========================================
+   1. BOTONES NUEVOS
+========================================== */
+
+.ext-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #b3b3b3;
+    cursor: pointer;
+    transition: color .2s, background .2s, transform .15s;
+}
+
+.ext-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ext-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+.ext-btn:active {
+    transform: scale(.92);
+}
+
+.ext-btn:focus-visible {
+    outline: 2px solid #1ed760;
+    outline-offset: 2px;
+}
+
+.ext-btn[aria-expanded="true"] {
+    color: #1ed760;
+}
+
+/* El botón de expandir solo existe con el reproductor achicado */
+#expand-btn {
+    display: none;
+}
+
+body.player-mini #expand-btn {
+    display: inline-grid;
+}
+
+body.player-mini #close-player-btn {
+    display: none;
+}
+
+
+/* ==========================================
+   2. REPRODUCTOR ACHICADO A LA IZQUIERDA
+   Se activa con la clase "player-mini" en <body>.
+   Si querés cambiar el tamaño o la posición,
+   tocá width / left / bottom acá abajo.
+========================================== */
+
+body.player-mini .music-player {
+    position: fixed;
+    left: 16px;
+    right: auto;
+    top: auto;
+    bottom: 16px;
+
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 14px;
+
+    transform: none;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
+
+    border-radius: 18px;
+    background: rgba(18, 18, 18, .92);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .55);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+
+    z-index: 30;
+}
+
+/* Lo que se oculta en modo mini */
+body.player-mini .player-extra,
+body.player-mini #shuffle-btn,
+body.player-mini #repeat-btn {
+    display: none;
+}
+
+body.player-mini .track-info {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+body.player-mini .track-cover {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+body.player-mini .track-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+body.player-mini .track-title,
+body.player-mini .track-artist {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.player-mini .player-center {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+body.player-mini .controls {
+    justify-content: center;
+}
+
+body.player-mini .progress-container {
+    width: 100%;
+}
+
+/* Rectángulo que "viaja" mientras el reproductor se achica o se agranda */
+.player-ghost {
+    position: fixed;
+    z-index: 29;
+    pointer-events: none;
+    border-radius: 18px;
+    background: rgba(18, 18, 18, .92);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .55);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+
+/* ==========================================
+   3. PREGUNTAS Y RESPUESTAS
+========================================== */
+
+.qa-section {
+    display: none;
+}
+
+body.player-mini .qa-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    position: fixed;
+    top: 24px;
+    bottom: 24px;
+    left: 348px;
+    right: 24px;
+    padding: 28px;
+    overflow-y: auto;
+
+    z-index: 5;
+    color: #fff;
+    border-radius: 20px;
+    background: rgba(12, 12, 12, .78);
+    border: 1px solid rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+
+    animation: qaIn .55s .2s both cubic-bezier(.2, .8, .2, 1);
+}
+
+.qa-header h2 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+}
+
+.qa-intro {
+    margin: 0;
+    color: #b3b3b3;
+}
+
+.qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.qa-item {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .06);
+    transition: background .2s;
+}
+
+.qa-item:hover {
+    background: rgba(255, 255, 255, .09);
+}
+
+.qa-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.qa-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.qa-item summary::after {
+    content: "+";
+    font-size: 1.4em;
+    line-height: 1;
+    color: #1ed760;
+    transition: transform .25s;
+}
+
+.qa-item[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.qa-answer {
+    padding: 0 16px 16px;
+    color: #d6d6d6;
+    line-height: 1.6;
+}
+
+.qa-answer p {
+    margin: 0 0 .6em;
+}
+
+.qa-answer p:last-child {
+    margin-bottom: 0;
+}
+
+@keyframes qaIn {
+    from {
+        opacity: 0;
+        translate: 24px 0;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (max-width: 800px) {
+    body.player-mini .qa-section {
+        left: 16px;
+        right: 16px;
+        top: 16px;
+        bottom: 200px;
+        padding: 20px;
+    }
+}
+
+
+/* ==========================================
+   4. LISTA DE REPRODUCCIÓN
+========================================== */
+
+.playlist-panel {
+    position: fixed;
+    z-index: 60;
+    width: min(360px, calc(100vw - 24px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    color: #fff;
+    border-radius: 16px;
+    background: rgba(22, 22, 22, .97);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 16px 50px rgba(0, 0, 0, .6);
+
+    animation: panelIn .22s ease-out;
+}
+
+.playlist-panel[hidden] {
+    display: none;
+}
+
+.playlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 10px 6px 16px;
+}
+
+.playlist-header h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.playlist-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 8px 10px;
+    overflow-y: auto;
+}
+
+.playlist-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px 1fr 22px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.playlist-item:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+.playlist-item:focus-visible {
+    outline: 2px solid #1ed760;
+    outline-offset: -2px;
+}
+
+.playlist-item.current {
+    background: rgba(30, 215, 96, .12);
+}
+
+.playlist-item.current .pl-title {
+    color: #1ed760;
+}
+
+.pl-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #2a2a2a;
+    display: grid;
+    place-items: center;
+    color: #777;
+    font-size: 1.2rem;
+}
+
+.pl-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pl-title,
+.pl-artist {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pl-artist {
+    font-size: .8em;
+    color: #b3b3b3;
+}
+
+/* Ecualizador animado en la canción actual */
+.eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+
+.playlist-item.current .eq {
+    display: flex;
+}
+
+.eq i {
+    width: 3px;
+    height: 30%;
+    border-radius: 1px;
+    background: #1ed760;
+}
+
+.playlist-panel.is-playing .eq i {
+    animation: eqBounce .9s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) {
+    animation-delay: .2s;
+}
+
+.eq i:nth-child(3) {
+    animation-delay: .4s;
+}
+
+@keyframes eqBounce {
+
+    0%,
+    100% {
+        height: 25%;
+    }
+
+    50% {
+        height: 100%;
+    }
+}
+
+@keyframes panelIn {
+    from {
+        opacity: 0;
+        translate: 0 10px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+
+/* ==========================================
+   5. GIF DEL ARTISTA
+   Aparece en el centro de la pantalla un rato
+   cuando cambia la canción.
+========================================== */
+
+.song-gif {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+
+    opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(circle at center, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 70%);
+}
+
+.song-gif.show {
+    opacity: 1;
+}
+
+.song-gif img {
+    max-width: min(70vw, 520px);
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+
+    scale: .85;
+    transition: scale .45s cubic-bezier(.2, 1.2, .3, 1);
+}
+
+.song-gif.show img {
+    scale: 1;
+}
+
+.song-gif img:not([src]) {
+    display: none;
+}
+
+
+/* ==========================================
+   Accesibilidad: menos animaciones
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    body.player-mini .qa-section,
+    .playlist-panel {
+        animation: none;
+    }
+
+    .song-gif,
+    .song-gif img {
+        transition: none;
+    }
+}
