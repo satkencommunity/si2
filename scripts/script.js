@@ -1389,6 +1389,71 @@
        INICIALIZACIÓN
     ========================================== */
 
+    function initQaOptions() {
+        if (!qaSection) return;
+
+        qaSection.querySelectorAll(".qa-options").forEach((group) => {
+            group.querySelectorAll(".qa-option").forEach((option) => {
+                option.addEventListener("click", () => {
+                    group.querySelectorAll(".qa-option").forEach((item) => {
+                        item.classList.remove("qa-option-selected");
+                        item.setAttribute("aria-checked", "false");
+                    });
+
+                    option.classList.add("qa-option-selected");
+                    option.setAttribute("aria-checked", "true");
+
+                    const item = option.closest(".qa-item");
+                    if (!item) return;
+
+                    window.setTimeout(() => {
+                        const nextButton = qaSection.querySelector(".qa-next");
+                        if (nextButton && !nextButton.disabled) nextButton.click();
+                    }, 180);
+                });
+            });
+        });
+    }
+
+    function initQaCarousel() {
+        if (!qaSection) return;
+
+        const items = [...qaSection.querySelectorAll(".qa-item")];
+        const prevButton = qaSection.querySelector(".qa-prev");
+        const nextButton = qaSection.querySelector(".qa-next");
+        const counter = qaSection.querySelector(".qa-counter");
+        if (items.length === 0 || !prevButton || !nextButton || !counter) return;
+
+        let currentIndex = 0;
+
+        function showQuestion(index) {
+            currentIndex = Math.max(0, Math.min(items.length - 1, index));
+
+            items.forEach((item, itemIndex) => {
+                const active = itemIndex === currentIndex;
+                item.classList.toggle("qa-active", active);
+                item.open = active;
+                item.setAttribute("aria-hidden", String(!active));
+            });
+
+            counter.textContent = `${currentIndex + 1} / ${items.length}`;
+            prevButton.disabled = currentIndex === 0;
+            nextButton.disabled = currentIndex === items.length - 1;
+
+            items[currentIndex].querySelector("summary")?.focus({ preventScroll: true });
+        }
+
+        prevButton.addEventListener("click", () => showQuestion(currentIndex - 1));
+        nextButton.addEventListener("click", () => showQuestion(currentIndex + 1));
+
+        qaSection.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") showQuestion(currentIndex - 1);
+            if (event.key === "ArrowRight") showQuestion(currentIndex + 1);
+        });
+
+        showQuestion(0);
+    }
+
     function initQaBackground() {
         if (!qaSection) return;
 
@@ -1427,6 +1492,8 @@
         }, 7000);
     }
 
+    initQaOptions();
+    initQaCarousel();
     initQaBackground();
     renderPlaylist();
 

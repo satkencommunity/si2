@@ -88,41 +88,75 @@
             <header class="qa-header">
                 <h2 id="qa-title">Preguntas y respuestas</h2>
                 <p class="qa-intro">
-                    PLACEHOLDER: acá podés escribir una introducción corta (o borrar este párrafo).
+                    Elegí una respuesta en cada pregunta.
                 </p>
             </header>
 
             <div class="qa-list">
 
                 <details class="qa-item" open>
-                    <summary>Pregunta 1: escribí acá tu pregunta</summary>
+                    <summary>¿Te duele el cutete va?</summary>
                     <div class="qa-answer">
-                        <p>Respuesta 1: escribí acá tu respuesta.</p>
+                        <div class="qa-options" role="radiogroup" aria-label="Respuestas">
+                            <button type="button" class="qa-option qa-option-selected" role="radio" aria-checked="true">OMGG SUPER SI!!!!!!!</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">ALA COMO SABES 😭</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">NOOOOOO QUE TE PASA</button>
+                        </div>
                     </div>
                 </details>
 
                 <details class="qa-item">
-                    <summary>Pregunta 2: escribí acá tu pregunta</summary>
+                    <summary>¿Quién es la persona más kawai?</summary>
                     <div class="qa-answer">
-                        <p>Respuesta 2: escribí acá tu respuesta.</p>
+                        <div class="qa-options" role="radiogroup" aria-label="Respuestas">
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">YOO VA</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">MAI REMEMBER NOVEMBER 2026 IS COMING</button>
+                        </div>
                     </div>
                 </details>
 
                 <details class="qa-item">
-                    <summary>Pregunta 3: escribí acá tu pregunta</summary>
+                    <summary>¿Se pregunta?</summary>
                     <div class="qa-answer">
-                        <p>Respuesta 3: escribí acá tu respuesta.</p>
+                        <p>¿Qué se siente vivir en una sociedad donde puedes tener el celular de gama alta, los audífonos con cancelación de ruido para no escuchar tus propios pensamientos, la cuenta de Spotify al día con la playlist que armaste llorando, el historial de búsquedas lleno de tutoriales de «cómo superar a alguien que nunca fue nada tuyo», el orgullo intacto porque no le has vuelto a escribir desde el martes a las 11:42 p. m. y el futuro profesional resuelto... para al final del día tenerlo todo, menos a ella?</p>
+                        <div class="qa-options" role="radiogroup" aria-label="Respuestas">
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Sí</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Me proyecté</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Soy un ángel reencarnado destinado a enamorarme de ella por toda la eternidad</button>
+                        </div>
                     </div>
                 </details>
 
                 <details class="qa-item">
-                    <summary>Pregunta 4: escribí acá tu pregunta</summary>
+                    <summary>¿Al final no eres especial y eres tonto como todo el mundo?</summary>
                     <div class="qa-answer">
-                        <p>Respuesta 4: escribí acá tu respuesta.</p>
+                        <div class="qa-options" role="radiogroup" aria-label="Respuestas">
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">A veces floto, a veces me hundo</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Sí</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Popo de pollo</button>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="qa-item">
+                    <summary>Dejando las bromas a pesar de todo, ¿qué has de pensar de mí?</summary>
+                    <div class="qa-answer">
+                        <div class="qa-options" role="radiogroup" aria-label="Respuestas">
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Prefiero contártelo</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Un idiota</button>
+                            <button type="button" class="qa-option" role="radio" aria-checked="false">Alguien normal</button>
+                        </div>
                     </div>
                 </details>
 
             </div>
+
+            <div class="qa-nav" aria-label="Navegación de preguntas">
+                <button type="button" class="qa-nav-btn qa-prev" aria-label="Pregunta anterior">←</button>
+                <span class="qa-counter" aria-live="polite">1 / 5</span>
+                <button type="button" class="qa-nav-btn qa-next" aria-label="Pregunta siguiente">→</button>
+            </div>
+
         </section>
 
         <!-- REPRODUCTOR -->
