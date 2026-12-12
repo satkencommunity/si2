@@ -25,22 +25,44 @@
 
     /* ==========================================
        CONFIGURACIÓN DE LOS GIFS
-       Un gif por artista. Poné tus gifs en la carpeta src/gifs/
-       con estos nombres (o cambiá las rutas de acá abajo).
-       La clave tiene que ser IGUAL al campo "artist" de la playlist.
+       Un gif por artista. La clave tiene que ser IGUAL al campo
+       "artist" de la playlist.
+
+       Cómo busca el gif de cada artista (en este orden):
+         1. Las rutas de "artistGifs" (podés poner una ruta o una lista)
+         2. Cualquier gif/webp en la carpeta src/gifs/ cuyo nombre
+            tenga el nombre del artista (ej: "laufey.gif", "Laufey madwoman.gif")
+         3. Cualquier gif/webp dentro de la carpeta del artista
+            (ej: src/audios/laufey/)
+       Los puntos 2 y 3 funcionan con "python -m http.server".
+       Si no encuentra nada, con DEBUG = true te avisa en pantalla.
     ========================================== */
 
     const GIF_DURATION = 4000; // cuánto tiempo se ve el gif (en milisegundos)
 
+    const GIF_FOLDER = "src/gifs";
+
     const artistGifs = {
-        "PH0NK1DD": "src/gifs/ph0nk1dd.gif",
-        "Perfecto Miserable": "src/gifs/perfecto-miserable.gif",
-        "Depresión Sonora": "src/gifs/depresion-sonora.gif",
-        "Harry Styles": "src/gifs/harry-styles.gif",
-        "Laufey": "src/gifs/laufey.gif",
-        "Hatsune Miku": "src/gifs/hatsune-miku.gif",
-        "TV Girl": "src/gifs/tv-girl.gif"
+        "PH0NK1DD": ["src/gifs/ph0nk1dd.gif"],
+        "Perfecto Miserable": ["src/gifs/perfecto-miserable.gif"],
+        "Depresión Sonora": ["src/gifs/depresion-sonora.gif"],
+        "Harry Styles": ["src/gifs/harry-styles.gif"],
+        "Laufey": ["src/gifs/laufey.gif"],
+        "Hatsune Miku": ["src/gifs/hatsune-miku.gif"],
+        "TV Girl": ["src/gifs/tv-girl.gif"]
     };
+
+    const artistFolders = {
+        "PH0NK1DD": "src/audios/ph0nk1dd",
+        "Perfecto Miserable": "src/audios/perfecto miserable",
+        "Depresión Sonora": "src/audios/depresion sonora",
+        "Harry Styles": "src/audios/harry styles",
+        "Laufey": "src/audios/laufey",
+        "Hatsune Miku": "src/audios/miku",
+        "TV Girl": "src/audios/tv girl"
+    };
+
+    const GIF_EXTENSIONS = /\.(gif|webp|apng)$/i;
 
 
     /* ==========================================
@@ -323,6 +345,7 @@
     let autoplayOnLoad = false;
 
     let gifTimer = null;
+    let gifPending = true;
     let morphAnimation = null;
 
 
@@ -384,10 +407,150 @@
 
     /* ==========================================
        GIF DEL ARTISTA
-       Se muestra cuando cambia la canción (siguiente, anterior,
-       elegir de la lista o pasar sola a la próxima).
-       Si el gif no existe, simplemente no se muestra.
+       Se muestra apenas EMPIEZA A SONAR una canción nueva, sea
+       porque tocaste siguiente / anterior, porque elegiste una de
+       la lista, porque pasó sola a la próxima, o porque es la primera
+       vez que le das play. Ver el evento "playing" más abajo.
     ========================================== */
+
+    let gifToken = 0;
+    const gifUrlCache = new Map();
+    const directoryCache = new Map();
+    const reportedMissingGifs = new Set();
+
+    function slugify(text) {
+        return text
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+    }
+
+    function fileNameOf(url) {
+        const name = new URL(url).pathname.split("/").pop();
+
+        try {
+            return decodeURIComponent(name);
+        } catch (error) {
+            return name;
+        }
+    }
+
+    // Lee el listado de una carpeta (lo da python -m http.server) y devuelve los gifs que haya.
+    function listDirectory(dirPath) {
+        if (!directoryCache.has(dirPath)) {
+            directoryCache.set(dirPath, (async () => {
+                try {
+                    const dirUrl = toUrl(dirPath.replace(/\/?$/, "/"));
+                    const response = await fetch(dirUrl);
+
+                    if (!response.ok) return [];
+
+                    const html = await response.text();
+
+                    return [...html.matchAll(/href=["']([^"']+)["']/gi)]
+                        .map((match) => match[1])
+                        .filter((href) => GIF_EXTENSIONS.test(href.split(/[?#]/)[0]))
+                        .map((href) => new URL(href, dirUrl).href);
+                } catch (error) {
+                    return [];
+                }
+            })());
+        }
+
+        return directoryCache.get(dirPath);
+    }
+
+    // Prueba si una imagen carga (sirve incluso abriendo con file://).
+    function imageLoads(url) {
+        return new Promise((resolve) => {
+            const probe = new Image();
+
+            probe.onload = () => resolve(true);
+            probe.onerror = () => resolve(false);
+            probe.src = url;
+        });
+    }
+
+    async function findGifUrl(artist) {
+        const slug = slugify(artist);
+
+        // Si el artista tiene una ruta configurada, usarla directamente.
+        // Así evitamos que HEAD/listados de carpetas produzcan un falso
+        // "no encontrado"; la carga real se valida en <img>.
+        const configuredGifs = [].concat(artistGifs[artist] || []);
+        if (configuredGifs.length > 0) {
+            return toUrl(configuredGifs[0]);
+        }
+
+        // Rutas escritas a mano + nombres "obvios" (artista.gif) en src/gifs y en la carpeta del artista.
+        const guesses = [`${GIF_FOLDER}/${slug}.gif`, `${GIF_FOLDER}/${slug}.webp`];
+
+        if (artistFolders[artist]) {
+            guesses.push(`${artistFolders[artist]}/${slug}.gif`, `${artistFolders[artist]}/${slug}.webp`);
+        }
+
+        const candidateUrls = [...new Set([...[].concat(artistGifs[artist] || []), ...guesses])].map(toUrl);
+
+        // Probe directo por <img>: funciona con file:// y evita fallos falsos
+        // cuando Live Server o otro hosting no admite HEAD.
+        for (const url of candidateUrls) {
+            if (await imageLoads(url)) return url;
+        }
+
+        // 1) Rutas escritas a mano y nombres obvios
+        for (const url of candidateUrls) {
+            if (await urlExists(url)) return url;
+        }
+
+        // 2) Búsqueda automática en src/gifs/ por nombre (solo con servidor)
+        const tokens = slug.split("-").filter((token) => token.length >= 3);
+
+        const inGifFolder = await listDirectory(GIF_FOLDER);
+
+        const byFullName = inGifFolder.find((url) => slugify(fileNameOf(url)).includes(slug));
+        if (byFullName) return byFullName;
+
+        const byToken = inGifFolder.find((url) =>
+            tokens.some((token) => slugify(fileNameOf(url)).includes(token))
+        );
+        if (byToken) return byToken;
+
+        // 3) Búsqueda automática en la carpeta del artista
+        if (artistFolders[artist]) {
+            const inArtistFolder = await listDirectory(artistFolders[artist]);
+            if (inArtistFolder.length > 0) return inArtistFolder[0];
+        }
+
+        return null;
+    }
+
+    function resolveGifUrl(artist) {
+        if (!gifUrlCache.has(artist)) {
+            gifUrlCache.set(artist, findGifUrl(artist));
+        }
+
+        return gifUrlCache.get(artist);
+    }
+
+    function reportMissingGif(artist) {
+        warn(
+            `No encontré ningún gif para "${artist}". Probé estas rutas:`,
+            [].concat(artistGifs[artist] || []),
+            `y las carpetas "${GIF_FOLDER}" y "${artistFolders[artist] || "-"}"`
+        );
+
+        if (!DEBUG || reportedMissingGifs.has(artist)) return;
+
+        reportedMissingGifs.add(artist);
+
+        showStatus(
+            `No encontré el gif de ${artist}. Ponelo en ${GIF_FOLDER}/ o en ` +
+            `${artistFolders[artist] || "su carpeta"}/ (mirá la consola)` +
+            (location.protocol === "file:" ? ". Abriendo con file:// solo prueba nombres exactos: usá el servidor." : "")
+        );
+    }
 
     function hideArtistGif() {
         clearTimeout(gifTimer);
@@ -397,33 +560,43 @@
         }
     }
 
-    function showArtistGif(artist) {
+    async function showArtistGif(artist) {
         if (!songGif || !songGifImg) return;
 
-        const gifPath = artistGifs[artist];
-
-        if (!gifPath) {
-            log("No hay gif configurado para:", artist);
-            return;
-        }
+        const token = ++gifToken;
 
         hideArtistGif();
 
+        const gifUrl = await resolveGifUrl(artist);
+
+        // Si mientras buscaba cambió otra vez la canción, este gif ya no corresponde.
+        if (token !== gifToken) return;
+
+        if (!gifUrl) {
+            reportMissingGif(artist);
+            return;
+        }
+
         songGifImg.onload = () => {
+            if (token !== gifToken) return;
+
             songGif.classList.add("show");
 
+            clearTimeout(gifTimer);
             gifTimer = setTimeout(hideArtistGif, GIF_DURATION);
         };
 
         songGifImg.onerror = () => {
-            warn("No se pudo cargar el gif:", gifPath);
+            if (token !== gifToken) return;
+
+            warn("El gif existe pero no se pudo mostrar:", gifUrl);
             hideArtistGif();
         };
 
         // El ?t=... hace que el gif arranque de cero cada vez.
-        songGifImg.src = `${toUrl(gifPath)}?t=${Date.now()}`;
+        songGifImg.src = `${gifUrl}?t=${Date.now()}`;
 
-        log("Mostrando gif de", artist);
+        log("Mostrando gif de", artist, "→", fileNameOf(gifUrl));
     }
 
 
@@ -731,9 +904,10 @@
 
         updatePlaylistUI();
 
+        // El gif del artista se muestra apenas la canción empieza a sonar (evento "playing").
+        gifPending = true;
+
         if (autoplay) {
-            // Cambio de canción: se muestra el gif del artista.
-            showArtistGif(song.artist);
             safePlay();
         }
     }
@@ -839,6 +1013,15 @@
 
     audio.addEventListener("play", updatePlayButton);
     audio.addEventListener("pause", updatePlayButton);
+
+    // Canción nueva que empezó a sonar → gif del artista.
+    audio.addEventListener("playing", () => {
+        if (!gifPending) return;
+
+        gifPending = false;
+
+        showArtistGif(playlist[currentSong].artist);
+    });
 
 
     /* ==========================================
@@ -1143,30 +1326,22 @@
 
         console.table(songRows);
 
-        // Gifs de los artistas
+        // Gifs de los artistas (usa la misma búsqueda que usa el reproductor)
         const gifRows = [];
 
-        for (const [artist, gifPath] of Object.entries(artistGifs)) {
-            const exists = await urlExists(toUrl(gifPath));
+        for (const artist of new Set(playlist.map((song) => song.artist))) {
+            const gifUrl = await resolveGifUrl(artist);
 
             gifRows.push({
                 artista: artist,
-                gif: exists ? "OK" : "NO ENCONTRADO",
-                ruta: gifPath
+                gif: gifUrl ? "OK" : "NO ENCONTRADO",
+                archivo: gifUrl ? fileNameOf(gifUrl) : "-"
             });
 
-            if (!exists) problems++;
+            if (!gifUrl) problems++;
         }
 
         console.table(gifRows);
-
-        // Artistas de la playlist sin gif configurado
-        const artistsWithoutGif = [...new Set(playlist.map((song) => song.artist))]
-            .filter((artist) => !artistGifs[artist]);
-
-        if (artistsWithoutGif.length > 0) {
-            warn("Artistas sin gif configurado:", artistsWithoutGif);
-        }
 
         // Imágenes del slideshow
         const brokenSlides = [...document.querySelectorAll(".slide img")]
@@ -1205,6 +1380,7 @@
         openPlaylist,
         closePlaylist,
         showArtistGif,
+        resolveGifUrl,
         runDiagnostics
     };
 
@@ -1213,7 +1389,49 @@
        INICIALIZACIÓN
     ========================================== */
 
+    function initQaBackground() {
+        if (!qaSection) return;
+
+        const backgrounds = [
+            "src/img/bg/7.png",
+            "src/img/bg/8.png",
+            "src/img/bg/9.png",
+            "src/img/bg/10.png"
+        ];
+
+        const active = qaSection.querySelector(".qa-bg-active");
+        const next = qaSection.querySelector(".qa-bg-next");
+        if (!active || !next) return;
+
+        backgrounds.forEach((path) => {
+            const preload = new Image();
+            preload.src = toUrl(path);
+        });
+
+        let index = 0;
+        let showingActive = true;
+        active.style.backgroundImage = `url("${toUrl(backgrounds[index])}")`;
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        setInterval(() => {
+            index = (index + 1) % backgrounds.length;
+
+            const incoming = showingActive ? next : active;
+            const outgoing = showingActive ? active : next;
+
+            incoming.style.backgroundImage = `url("${toUrl(backgrounds[index])}")`;
+            incoming.classList.add("qa-bg-active");
+            outgoing.classList.remove("qa-bg-active");
+            showingActive = !showingActive;
+        }, 7000);
+    }
+
+    initQaBackground();
     renderPlaylist();
+
+    // Busca los gifs de antemano para que aparezcan al instante.
+    new Set(playlist.map((song) => song.artist)).forEach((artist) => resolveGifUrl(artist));
 
     loadSong(0);
 

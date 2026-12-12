@@ -85,7 +85,7 @@ body.player-mini .music-player {
     top: auto;
     bottom: 16px;
 
-    width: 300px;
+    width: 320px;
     max-width: calc(100vw - 32px);
     height: auto;
     min-height: 0;
@@ -101,7 +101,9 @@ body.player-mini .music-player {
     gap: 10px;
 
     border-radius: 18px;
-    background: rgba(18, 18, 18, .92);
+    background:
+        linear-gradient(rgba(18, 18, 18, .48), rgba(18, 18, 18, .86)),
+        url("../src/img/player-bg.png") center 36% / cover no-repeat;
     border: 1px solid rgba(255, 255, 255, .08);
     box-shadow: 0 10px 40px rgba(0, 0, 0, .55);
     -webkit-backdrop-filter: blur(14px);
@@ -110,10 +112,8 @@ body.player-mini .music-player {
     z-index: 30;
 }
 
-/* Lo que se oculta en modo mini */
-body.player-mini .player-extra,
-body.player-mini #shuffle-btn,
-body.player-mini #repeat-btn {
+/* Lo que se oculta en modo mini (aleatorio y repetir SÍ se quedan) */
+body.player-mini .player-extra {
     display: none;
 }
 
@@ -143,7 +143,7 @@ body.player-mini .track-text {
 body.player-mini .track-title,
 body.player-mini .track-artist {
     display: block;
-    overflow: hidden;
+    overflow-y: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -159,6 +159,8 @@ body.player-mini .player-center {
 
 body.player-mini .controls {
     justify-content: center;
+    flex-wrap: nowrap;
+    gap: 8px;
 }
 
 body.player-mini .progress-container {
@@ -195,7 +197,7 @@ body.player-mini .qa-section {
     position: fixed;
     top: 24px;
     bottom: 24px;
-    left: 348px;
+    left: 368px;
     right: 24px;
     padding: 28px;
     overflow-y: auto;
@@ -203,12 +205,53 @@ body.player-mini .qa-section {
     z-index: 5;
     color: #fff;
     border-radius: 20px;
-    background: rgba(12, 12, 12, .78);
+    background: rgba(12, 12, 12, .58);
     border: 1px solid rgba(255, 255, 255, .08);
+    overflow: hidden;
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
 
     animation: qaIn .55s .2s both cubic-bezier(.2, .8, .2, 1);
+}
+
+.qa-background,
+.qa-bg-layer {
+    position: absolute;
+    inset: 0;
+}
+
+.qa-background {
+    z-index: 0;
+    overflow: hidden;
+}
+
+.qa-bg-layer {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.2s ease, transform 8s ease;
+}
+
+.qa-bg-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.qa-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(8, 8, 8, .82), rgba(8, 8, 8, .38)),
+        radial-gradient(circle at 70% 30%, transparent, rgba(0, 0, 0, .28));
+}
+
+.qa-header,
+.qa-list {
+    position: relative;
+    z-index: 1;
 }
 
 .qa-header h2 {
@@ -491,6 +534,9 @@ body.player-mini .qa-section {
 }
 
 .song-gif img {
+    position: static;
+    display: block;
+    object-fit: contain;
     max-width: min(70vw, 520px);
     max-height: 60vh;
     width: auto;
@@ -518,8 +564,10 @@ body.player-mini .qa-section {
 @media (prefers-reduced-motion: reduce) {
 
     body.player-mini .qa-section,
-    .playlist-panel {
+    .playlist-panel,
+    .qa-bg-layer {
         animation: none;
+        transition: none;
     }
 
     .song-gif,
