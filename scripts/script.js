@@ -1243,6 +1243,8 @@
         const completion = document.getElementById("qa-completion");
         const completionClose = completion?.querySelector(".qa-completion-close");
         const qaItems = [...qaSection.querySelectorAll(".qa-item")];
+        const answerAudio = new Audio("src/audios/2d558847-cf36-4d2a-956b-fe45d6d95e4e (1).mp3");
+        answerAudio.preload = "auto";
 
         function showCompletion() {
             if (!completion) return;
@@ -1258,6 +1260,12 @@
         qaSection.querySelectorAll(".qa-options").forEach((group) => {
             group.querySelectorAll(".qa-option").forEach((option) => {
                 option.addEventListener("click", () => {
+                    answerAudio.pause();
+                    answerAudio.currentTime = 0;
+                    answerAudio.play().catch((error) => {
+                        warn("No se pudo reproducir el audio de respuesta:", error);
+                    });
+
                     group.querySelectorAll(".qa-option").forEach((item) => {
                         item.classList.remove("qa-option-selected");
                         item.setAttribute("aria-checked", "false");
