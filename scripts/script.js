@@ -1436,6 +1436,21 @@
     function initQaOptions() {
         if (!qaSection) return;
 
+        const completion = document.getElementById("qa-completion");
+        const completionClose = completion?.querySelector(".qa-completion-close");
+        const qaItems = [...qaSection.querySelectorAll(".qa-item")];
+
+        function showCompletion() {
+            if (!completion) return;
+            completion.hidden = false;
+            completionClose?.focus({ preventScroll: true });
+        }
+
+        completionClose?.addEventListener("click", () => {
+            completion.hidden = true;
+            qaSection.querySelector(".qa-item.qa-active summary")?.focus({ preventScroll: true });
+        });
+
         qaSection.querySelectorAll(".qa-options").forEach((group) => {
             group.querySelectorAll(".qa-option").forEach((option) => {
                 option.addEventListener("click", () => {
@@ -1452,9 +1467,14 @@
                     const item = option.closest(".qa-item");
                     if (!item) return;
 
+                    const isLastQuestion = qaItems[qaItems.length - 1] === item;
                     window.setTimeout(() => {
                         const nextButton = qaSection.querySelector(".qa-next");
-                        if (nextButton && !nextButton.disabled) nextButton.click();
+                        if (isLastQuestion) {
+                            showCompletion();
+                        } else if (nextButton && !nextButton.disabled) {
+                            nextButton.click();
+                        }
                     }, 180);
                 });
             });
