@@ -203,7 +203,7 @@ body.player-mini .player-art {
 }
 
 body.player-mini .player-art img {
-    border-radius: 14px;
+    border-radius: 50%;
     border: 6px solid #fff;
     border-right-width: 4px;
     border-bottom-width: 4px;
@@ -817,11 +817,6 @@ body.qa-maximized .qa-item.qa-active {
         box-shadow: 7px 8px 0 rgba(181, 45, 84, .72);
     }
 
-    body.mobile-player-open .player-art.is-playing img,
-    body:not(.qa-maximized):not(.player-mini) .player-art.is-playing img {
-        animation: qaDiscSpin 8s linear infinite;
-    }
-
     body.mobile-player-open .player-center,
     body:not(.qa-maximized):not(.player-mini) .player-center {
         position: absolute;
@@ -1306,6 +1301,14 @@ body.qa-maximized .qa-item.qa-active {
     to {
         transform: rotate(360deg);
     }
+}
+
+.player-art img {
+    animation: qaDiscSpin 8s linear infinite;
+}
+
+.player-art:not(.is-playing) img {
+    animation-play-state: paused;
 }
 
 .qa-completion {

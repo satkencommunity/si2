@@ -1009,6 +1009,7 @@
 
         progressBar.value = 0;
         setRangeProgress(progressBar, 0);
+        playerArt?.style.setProperty("--disc-progress", "0%");
 
         updatePlaylistUI();
 
@@ -1251,6 +1252,7 @@
             (audio.currentTime / audio.duration) * 100;
 
         progressBar.value = percentage;
+        playerArt?.style.setProperty("--disc-progress", `${percentage}%`);
 
         currentTimeText.textContent = formatTime(audio.currentTime);
 
@@ -1272,6 +1274,7 @@
         currentTimeText.textContent = formatTime(newTime);
 
         setRangeProgress(progressBar, percentage);
+        playerArt?.style.setProperty("--disc-progress", `${percentage}%`);
     });
 
     progressBar.addEventListener("change", () => {
