@@ -127,7 +127,6 @@
     const qaCloseBtn = document.getElementById("qa-close-btn");
     const artistDisc = document.getElementById("artist-disc");
     const artistDiscImage = document.getElementById("artist-disc-image");
-    const cornerDecoration = document.querySelector(".corner-decoration");
 
     const playlistBtn = document.getElementById("playlist-btn");
     const playlistPanel = document.getElementById("playlist-panel");
@@ -726,31 +725,6 @@
             }
         }
     });
-
-    if (cornerDecoration) {
-        const cornerAudio = new Audio("src/audios/2d558847-cf36-4d2a-956b-fe45d6d95e4e (1).mp3");
-        cornerAudio.preload = "auto";
-
-        cornerDecoration.addEventListener("click", async () => {
-            if (!cornerAudio.paused) {
-                cornerAudio.pause();
-                cornerAudio.currentTime = 0;
-                cornerDecoration.classList.remove("is-playing");
-                return;
-            }
-
-            try {
-                await cornerAudio.play();
-                cornerDecoration.classList.add("is-playing");
-            } catch (error) {
-                warn("No se pudo reproducir el audio del icono:", error);
-            }
-        });
-
-        cornerAudio.addEventListener("ended", () => {
-            cornerDecoration.classList.remove("is-playing");
-        });
-    }
 
 
     /* ==========================================
