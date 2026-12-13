@@ -889,6 +889,16 @@
     audio.addEventListener("play", updatePlayButton);
     audio.addEventListener("pause", updatePlayButton);
 
+    let autoplayResumePending = true;
+    document.addEventListener("pointerdown", () => {
+        if (!autoplayResumePending || !audio.paused) return;
+        if (document.body.classList.contains("qa-maximized")) return;
+
+        autoplayOnLoad = true;
+        safePlay();
+        autoplayResumePending = false;
+    });
+
 
 
     /* ==========================================
@@ -1245,6 +1255,12 @@
         const qaItems = [...qaSection.querySelectorAll(".qa-item")];
         const answerAudio = new Audio("src/audios/2d558847-cf36-4d2a-956b-fe45d6d95e4e (1).mp3");
         answerAudio.preload = "auto";
+        answerAudio.addEventListener("timeupdate", () => {
+            if (answerAudio.currentTime >= 3) {
+                answerAudio.pause();
+                answerAudio.currentTime = 0;
+            }
+        });
 
         function showCompletion() {
             if (!completion) return;
@@ -1397,7 +1413,7 @@
     initQaBackground();
     renderPlaylist();
 
-    loadSong(0);
+    loadSong(0, true);
 
     if (window.matchMedia("(max-width: 700px)").matches) {
         maximizeQaMode();
