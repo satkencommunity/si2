@@ -210,11 +210,12 @@ body {
 .music-player {
     position: fixed;
     left: 50%;
-    bottom: 25px;
+    bottom: 20px;
     transform: translateX(-50%);
 
-    width: min(82%, 820px);
-    min-height: 82px;
+    width: min(92%, 1050px);
+    height: 510px;
+    min-height: 510px;
     isolation: isolate;
     overflow: hidden;
 
@@ -267,8 +268,9 @@ body {
     position: fixed;
     left: 50%;
     top: 42%;
+    left: 68%;
     z-index: 4;
-    width: min(440px, 48vw);
+    width: min(390px, 38vw);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     pointer-events: none;
@@ -282,7 +284,18 @@ body {
 }
 
 .player-art::before {
-    content: none;
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: -14px;
+    border-radius: 50%;
+    background:
+        conic-gradient(from -90deg,
+            #ff9f68 var(--disc-progress),
+            rgba(255, 255, 255, .24) var(--disc-progress),
+            rgba(255, 255, 255, .24) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
 }
 
 .player-art img {
@@ -333,13 +346,10 @@ body {
 }
 
 .music-prompt {
-    position: fixed;
+    position: static;
     z-index: 8;
-    left: 50%;
-    top: 2px;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 70vw;
+    width: fit-content;
+    max-width: 100%;
     padding: 8px 14px;
     border: 3px solid rgba(255, 255, 255, .92);
     border-right-color: rgba(36, 35, 95, .78);
@@ -398,6 +408,14 @@ body {
     align-items: center;
     gap: 10px;
     width: 100%;
+}
+
+body:not(.player-mini):not(.qa-maximized) .player-center {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    width: auto;
 }
 
 .controls {
@@ -470,6 +488,42 @@ body {
 
     cursor: pointer;
     transition: transform .2s, background .2s;
+}
+
+#shuffle-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #a09bd1;
+    color: #fff;
+}
+
+#prev-btn,
+#next-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #d6d6dc;
+    color: #4c4a68;
+}
+
+.play-btn,
+#repeat-btn {
+    background: #71ea75;
+    color: #2b4f38;
+}
+
+#repeat-btn {
+    width: 52px;
+    border-radius: 10px;
+}
+
+#playlist-btn {
+    width: 52px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f4d35e;
+    color: #5b4c1d;
 }
 
 .play-btn:hover {

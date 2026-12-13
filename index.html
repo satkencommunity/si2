@@ -180,7 +180,6 @@
         </div>
 
         <!-- REPRODUCTOR -->
-        <span class="music-prompt">¿Qué música querés escuchar?</span>
         <section class="music-player" aria-label="Reproductor de música">
             <!-- INFORMACIÓN DE LA CANCIÓN -->
             <div class="track-info">
@@ -193,6 +192,7 @@
                 >
 
                 <div class="track-text">
+                    <span class="music-prompt">¿Qué música querés escuchar?</span>
                     <span id="music-title" class="track-title">
                         Cargando...
                     </span>
@@ -229,6 +229,23 @@
                     >
                         <svg viewBox="0 0 24 24">
                             <path d="M16 3h5v5M4 20l6-6M15 9l6-6M16 16h5v5M4 4l5 5M15 15l6 6"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        id="playlist-btn"
+                        class="ext-btn"
+                        type="button"
+                        aria-label="Ver lista de reproducción"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="playlist-panel"
+                        title="Lista de reproducción"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 6h12M3 12h12M3 18h8"/>
+                            <circle cx="18" cy="17" r="2.5"/>
+                            <path d="M20.5 17V6"/>
                         </svg>
                     </button>
 
@@ -276,72 +293,29 @@
                         </svg>
                     </button>
 
-                    <!-- LISTA DE REPRODUCCIÓN -->
                     <button
-                        id="playlist-btn"
-                        class="ext-btn"
-                        type="button"
-                        aria-label="Ver lista de reproducción"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                        aria-controls="playlist-panel"
-                        title="Lista de reproducción"
+                        id="mute-btn"
+                        class="icon-btn volume-icon"
+                        aria-label="Silenciar"
+                        title="Silenciar"
                     >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M3 6h12M3 12h12M3 18h8"/>
-                            <circle cx="18" cy="17" r="2.5"/>
-                            <path d="M20.5 17V6"/>
+                        <svg id="volume-icon" viewBox="0 0 24 24">
+                            <path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
                         </svg>
                     </button>
 
-                </div>
-
-                <!-- BARRA DE PROGRESO -->
-                <div class="progress-container">
-
-                    <span id="current-time" class="time">0:00</span>
-
                     <input
                         type="range"
-                        id="progress-bar"
-                        class="progress-bar"
+                        id="volume-bar"
+                        class="volume-bar"
                         min="0"
-                        max="100"
-                        value="0"
-                        step="0.1"
-                        aria-label="Progreso de la canción"
+                        max="1"
+                        value="0.7"
+                        step="0.01"
+                        aria-label="Volumen"
                     >
 
-                    <span id="duration" class="time">0:00</span>
-
                 </div>
-            </div>
-
-            <!-- VOLUMEN + SALIR -->
-            <div class="player-extra">
-
-                <button
-                    id="mute-btn"
-                    class="icon-btn volume-icon"
-                    aria-label="Silenciar"
-                    title="Silenciar"
-                >
-                    <svg id="volume-icon" viewBox="0 0 24 24">
-                        <path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
-                    </svg>
-                </button>
-
-                <input
-                    type="range"
-                    id="volume-bar"
-                    class="volume-bar"
-                    min="0"
-                    max="1"
-                    value="0.7"
-                    step="0.01"
-                    aria-label="Volumen"
-                >
-
             </div>
 
             <!-- SALIR DEL REPRODUCTOR -->
@@ -375,6 +349,12 @@
 
         <div class="player-art" aria-hidden="true" hidden>
             <img id="player-art-image" alt="">
+        </div>
+
+        <div hidden aria-hidden="true">
+            <span id="current-time">0:00</span>
+            <input id="progress-bar" type="range" min="0" max="100" value="0">
+            <span id="duration">0:00</span>
         </div>
 
         <button type="button" id="artist-disc" class="artist-disc" aria-label="Abrir reproductor y preguntas" hidden>

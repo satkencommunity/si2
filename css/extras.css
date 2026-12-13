@@ -103,8 +103,16 @@ body:not(.qa-maximized):not(.player-mini) #close-player-btn {
     display: inline-grid;
     position: absolute;
     z-index: 20;
-    right: 6px;
-    top: 6px;
+    right: 18px;
+    bottom: 18px;
+    width: 34px;
+    height: 34px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #c94f58;
+    color: #fff;
+    box-shadow: 3px 4px 0 rgba(30,31,89,.38);
+}
     width: 32px;
     height: 32px;
     border: 2px solid rgba(255, 255, 255, .88);
@@ -240,6 +248,25 @@ body.player-mini .player-art img {
     box-shadow:
         7px 8px 0 #b52d54,
         0 20px 38px rgba(11, 12, 43, .48);
+}
+
+body:not(.player-mini):not(.qa-maximized) .track-info {
+    position: absolute;
+    left: 42px;
+    top: 105px;
+    width: 46%;
+}
+
+body:not(.player-mini):not(.qa-maximized) .track-text {
+    max-width: 100%;
+}
+
+body:not(.player-mini):not(.qa-maximized) .track-title {
+    font-size: clamp(20px, 2.4vw, 30px);
+}
+
+body:not(.player-mini):not(.qa-maximized) .track-artist {
+    font-size: 15px;
 }
 
 body.player-mini .track-info,
@@ -790,11 +817,9 @@ body.qa-maximized .qa-item.qa-active {
 
     body.mobile-player-open .music-prompt,
     body:not(.qa-maximized):not(.player-mini) .music-prompt {
-        position: fixed;
+        position: static;
         z-index: 38;
-        left: 50%;
-        top: calc(env(safe-area-inset-top, 0px) + 18px);
-        transform: translateX(-50%);
+        transform: none;
         width: max-content;
         margin: 0;
         max-width: 84%;
@@ -852,17 +877,13 @@ body.qa-maximized .qa-item.qa-active {
     body:not(.qa-maximized):not(.player-mini) .player-center {
         position: absolute;
         left: 20px;
-        right: 20px;
+        right: 62px;
         bottom: calc(env(safe-area-inset-bottom, 0px) + 42px);
         width: auto;
         gap: 20px;
-        flex-direction: column-reverse;
+        flex-direction: row;
     }
 
-    body.mobile-player-open .progress-container,
-    body:not(.qa-maximized):not(.player-mini) .progress-container {
-        width: 100%;
-    }
 
     body.mobile-player-open .controls,
     body:not(.qa-maximized):not(.player-mini) .controls {
@@ -898,9 +919,40 @@ body.qa-maximized .qa-item.qa-active {
         height: 28px;
     }
 
+    body.mobile-player-open #shuffle-btn,
+    body:not(.qa-maximized):not(.player-mini) #shuffle-btn {
+        background: #a09bd1;
+        color: #fff;
+    }
+
+    body.mobile-player-open #prev-btn,
+    body.mobile-player-open #next-btn,
+    body:not(.qa-maximized):not(.player-mini) #prev-btn,
+    body:not(.qa-maximized):not(.player-mini) #next-btn {
+        background: #d6d6dc;
+        color: #4c4a68;
+    }
+
+    body.mobile-player-open #repeat-btn,
+    body:not(.qa-maximized):not(.player-mini) #repeat-btn {
+        width: 42px;
+        border-radius: 8px;
+        background: #71ea75;
+        color: #2b4f38;
+    }
+
     body.mobile-player-open #playlist-btn,
     body:not(.qa-maximized):not(.player-mini) #playlist-btn {
-        display: none;
+        width: 42px;
+        height: 32px;
+        border-radius: 8px;
+        background: #f4d35e;
+        color: #5b4c1d;
+    }
+
+    body.mobile-player-open #playlist-btn,
+    body:not(.qa-maximized):not(.player-mini) #playlist-btn {
+        display: inline-grid;
     }
 
     body.mobile-player-open .player-extra,
@@ -923,13 +975,15 @@ body.qa-maximized .qa-item.qa-active {
     body:not(.qa-maximized):not(.player-mini) #close-player-btn {
         display: inline-grid;
         position: fixed;
-        top: calc(env(safe-area-inset-top, 0px) + 12px);
-        right: 14px;
-        width: 40px;
-        height: 40px;
+        z-index: 39;
+        right: 20px;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 42px);
+        width: 34px;
+        height: 34px;
         color: #fff;
         border: 2px solid rgba(255, 255, 255, .82);
-        background: rgba(74, 63, 145, .72);
+        border-radius: 50%;
+        background: #c94f58;
         box-shadow: 3px 4px 0 rgba(30, 31, 89, .38);
     }
 
