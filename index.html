@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#000000">
     <title>Israel</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Estilos de lo nuevo (mini reproductor, preguntas, lista, gifs). Va DESPUÉS de style.css -->
+    <!-- Estilos de lo nuevo (mini reproductor, preguntas y lista). Va DESPUÉS de style.css -->
     <link rel="stylesheet" href="css/extras.css">
 </head>
 
@@ -180,6 +180,7 @@
         </div>
 
         <!-- REPRODUCTOR -->
+        <span class="music-prompt">¿Qué música querés escuchar?</span>
         <section class="music-player" aria-label="Reproductor de música">
             <!-- INFORMACIÓN DE LA CANCIÓN -->
             <div class="track-info">
@@ -341,20 +342,20 @@
                     aria-label="Volumen"
                 >
 
-                <!-- SALIR DEL REPRODUCTOR (lo achica y lo manda a la izquierda) -->
-                <button
-                    id="close-player-btn"
-                    class="ext-btn"
-                    type="button"
-                    aria-label="Salir del reproductor"
-                    title="Salir del reproductor"
-                >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6 6 18"/>
-                    </svg>
-                </button>
-
             </div>
+
+            <!-- SALIR DEL REPRODUCTOR -->
+            <button
+                id="close-player-btn"
+                class="ext-btn"
+                type="button"
+                aria-label="Salir del reproductor"
+                title="Salir del reproductor"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                </svg>
+            </button>
 
             <!-- AUDIO -->
             <audio id="audio" preload="metadata"></audio>
@@ -409,11 +410,6 @@
 
         <ol id="playlist-list" class="playlist-list"></ol>
     </aside>
-
-    <!-- GIF DEL ARTISTA (aparece al cambiar de canción) -->
-    <div id="song-gif" class="song-gif" aria-hidden="true">
-        <img id="song-gif-img" alt="">
-    </div>
 
     <script src="scripts/script.js"></script>
 

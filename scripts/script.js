@@ -7,11 +7,10 @@
        Con DEBUG = true:
          - loguea los eventos del audio en la consola
          - al cargar la página corre un diagnóstico que revisa
-           si existen los audios, portadas, gifs e imágenes
+           si existen los audios, portadas e imágenes
          - podés correrlo a mano en la consola con:
            playerDebug.runDiagnostics()
          - también podés probar cosas a mano, por ejemplo:
-           playerDebug.showArtistGif("Laufey")
            playerDebug.setMiniMode(true)
     ========================================== */
 
@@ -22,47 +21,6 @@
     };
     const warn = (...args) => console.warn("[player]", ...args);
 
-
-    /* ==========================================
-       CONFIGURACIÓN DE LOS GIFS
-       Un gif por artista. La clave tiene que ser IGUAL al campo
-       "artist" de la playlist.
-
-       Cómo busca el gif de cada artista (en este orden):
-         1. Las rutas de "artistGifs" (podés poner una ruta o una lista)
-         2. Cualquier gif/webp en la carpeta src/gifs/ cuyo nombre
-            tenga el nombre del artista (ej: "laufey.gif", "Laufey madwoman.gif")
-         3. Cualquier gif/webp dentro de la carpeta del artista
-            (ej: src/audios/laufey/)
-       Los puntos 2 y 3 funcionan con "python -m http.server".
-       Si no encuentra nada, con DEBUG = true te avisa en pantalla.
-    ========================================== */
-
-    const GIF_DURATION = 4000; // cuánto tiempo se ve el gif (en milisegundos)
-
-    const GIF_FOLDER = "src/gifs";
-
-    const artistGifs = {
-        "PH0NK1DD": ["src/gifs/ph0nk1dd.gif"],
-        "Perfecto Miserable": ["src/gifs/perfecto-miserable.gif"],
-        "Depresión Sonora": ["src/gifs/depresion-sonora.gif"],
-        "Harry Styles": ["src/gifs/harry-styles.gif"],
-        "Laufey": ["src/gifs/laufey.gif"],
-        "Hatsune Miku": ["src/gifs/hatsune-miku.gif"],
-        "TV Girl": ["src/gifs/tv-girl.gif"]
-    };
-
-    const artistFolders = {
-        "PH0NK1DD": "src/audios/ph0nk1dd",
-        "Perfecto Miserable": "src/audios/perfecto miserable",
-        "Depresión Sonora": "src/audios/depresion sonora",
-        "Harry Styles": "src/audios/harry styles",
-        "Laufey": "src/audios/laufey",
-        "Hatsune Miku": "src/audios/miku",
-        "TV Girl": "src/audios/tv girl"
-    };
-
-    const GIF_EXTENSIONS = /\.(gif|webp|apng)$/i;
 
 
     /* ==========================================
@@ -141,6 +99,7 @@
     const playerArtImage = document.getElementById("player-art-image");
     const musicTitle = document.getElementById("music-title");
     const musicArtist = document.getElementById("music-artist");
+    const musicPrompt = document.querySelector(".music-prompt");
 
     const playBtn = document.getElementById("play-btn");
     const playIcon = document.getElementById("play-icon");
@@ -173,8 +132,6 @@
     const playlistList = document.getElementById("playlist-list");
     const playlistCloseBtn = document.getElementById("playlist-close-btn");
 
-    const songGif = document.getElementById("song-gif");
-    const songGifImg = document.getElementById("song-gif-img");
 
     const prefersReducedMotion =
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -252,6 +209,12 @@
 
     const playlist = [
         {
+            name: "LEMON MELON COOKIE",
+            artist: "Hatsune Miku",
+            src: "src/audios/miku/AudioTranscriberAI_[MV] TAK - ‘LEMON MELON COOKIE’ feat. 初音ミク.mp3",
+            cover: "src/audios/miku/4d7e13a5ddb2f75a054be098579f03de.png"
+        },
+        {
             name: "READY FOR RUMBLES",
             artist: "PH0NK1DD",
             src: "src/audios/AudioTranscriberAI_READY FOR RUMBLES - PH0NK1DD Chase Theme Forsaken OST.mp3",
@@ -280,12 +243,6 @@
             artist: "Laufey",
             src: "src/audios/laufey/AudioTranscriberAI_Laufey - Madwoman (Official Music Video).mp3",
             cover: "src/audios/laufey/a2060062597ef0db88cf9eee917f3352.png"
-        },
-        {
-            name: "LEMON MELON COOKIE",
-            artist: "Hatsune Miku",
-            src: "src/audios/miku/AudioTranscriberAI_[MV] TAK - ‘LEMON MELON COOKIE’ feat. 初音ミク.mp3",
-            cover: "src/audios/miku/4d7e13a5ddb2f75a054be098579f03de.png"
         },
         {
             name: "Song About Me",
@@ -329,10 +286,6 @@
         warn("No se encontró #qa-section: no se van a mostrar las preguntas y respuestas.");
     }
 
-    if (!songGif || !songGifImg) {
-        warn("No se encontró #song-gif / #song-gif-img: no se van a mostrar los gifs.");
-    }
-
 
     /* ==========================================
        ESTADOS
@@ -349,9 +302,8 @@
     let candidates = [];
     let candidateIndex = 0;
     let autoplayOnLoad = false;
+    let mobilePromptShown = false;
 
-    let gifTimer = null;
-    let gifPending = true;
     let morphAnimation = null;
 
 
@@ -410,225 +362,6 @@
         }
     }
 
-
-    /* ==========================================
-       GIF DEL ARTISTA
-       Se muestra apenas EMPIEZA A SONAR una canción nueva, sea
-       porque tocaste siguiente / anterior, porque elegiste una de
-       la lista, porque pasó sola a la próxima, o porque es la primera
-       vez que le das play. Ver el evento "playing" más abajo.
-    ========================================== */
-
-    let gifToken = 0;
-    const gifUrlCache = new Map();
-    const directoryCache = new Map();
-    const reportedMissingGifs = new Set();
-
-    function slugify(text) {
-        return text
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "");
-    }
-
-    function fileNameOf(url) {
-        const name = new URL(url).pathname.split("/").pop();
-
-        try {
-            return decodeURIComponent(name);
-        } catch (error) {
-            return name;
-        }
-    }
-
-    // Lee el listado de una carpeta (lo da python -m http.server) y devuelve los gifs que haya.
-    function listDirectory(dirPath) {
-        if (!directoryCache.has(dirPath)) {
-            directoryCache.set(dirPath, (async () => {
-                try {
-                    const dirUrl = toUrl(dirPath.replace(/\/?$/, "/"));
-                    const response = await fetch(dirUrl);
-
-                    if (!response.ok) return [];
-
-                    const html = await response.text();
-
-                    return [...html.matchAll(/href=["']([^"']+)["']/gi)]
-                        .map((match) => match[1])
-                        .filter((href) => GIF_EXTENSIONS.test(href.split(/[?#]/)[0]))
-                        .map((href) => new URL(href, dirUrl).href);
-                } catch (error) {
-                    return [];
-                }
-            })());
-        }
-
-        return directoryCache.get(dirPath);
-    }
-
-    // Prueba si una imagen carga (sirve incluso abriendo con file://).
-    function imageLoads(url) {
-        return new Promise((resolve) => {
-            const probe = new Image();
-
-            probe.onload = () => resolve(true);
-            probe.onerror = () => resolve(false);
-            probe.src = url;
-        });
-    }
-
-    async function findGifUrl(artist) {
-        const slug = slugify(artist);
-
-        // Si el artista tiene una ruta configurada, usarla directamente.
-        // Así evitamos que HEAD/listados de carpetas produzcan un falso
-        // "no encontrado"; la carga real se valida en <img>.
-        const configuredGifs = [].concat(artistGifs[artist] || []);
-        if (configuredGifs.length > 0) {
-            return toUrl(configuredGifs[0]);
-        }
-
-        // Rutas escritas a mano + nombres "obvios" (artista.gif) en src/gifs y en la carpeta del artista.
-        const guesses = [`${GIF_FOLDER}/${slug}.gif`, `${GIF_FOLDER}/${slug}.webp`];
-
-        if (artistFolders[artist]) {
-            guesses.push(`${artistFolders[artist]}/${slug}.gif`, `${artistFolders[artist]}/${slug}.webp`);
-        }
-
-        const candidateUrls = [...new Set([...[].concat(artistGifs[artist] || []), ...guesses])].map(toUrl);
-
-        // Probe directo por <img>: funciona con file:// y evita fallos falsos
-        // cuando Live Server o otro hosting no admite HEAD.
-        for (const url of candidateUrls) {
-            if (await imageLoads(url)) return url;
-        }
-
-        // 1) Rutas escritas a mano y nombres obvios
-        for (const url of candidateUrls) {
-            if (await urlExists(url)) return url;
-        }
-
-        // 2) Búsqueda automática en src/gifs/ por nombre (solo con servidor)
-        const tokens = slug.split("-").filter((token) => token.length >= 3);
-
-        const inGifFolder = await listDirectory(GIF_FOLDER);
-
-        const byFullName = inGifFolder.find((url) => slugify(fileNameOf(url)).includes(slug));
-        if (byFullName) return byFullName;
-
-        const byToken = inGifFolder.find((url) =>
-            tokens.some((token) => slugify(fileNameOf(url)).includes(token))
-        );
-        if (byToken) return byToken;
-
-        // 3) Búsqueda automática en la carpeta del artista
-        if (artistFolders[artist]) {
-            const inArtistFolder = await listDirectory(artistFolders[artist]);
-            if (inArtistFolder.length > 0) return inArtistFolder[0];
-        }
-
-        return null;
-    }
-
-    function resolveGifUrl(artist) {
-        if (!gifUrlCache.has(artist)) {
-            gifUrlCache.set(artist, findGifUrl(artist));
-        }
-
-        return gifUrlCache.get(artist);
-    }
-
-    function reportMissingGif(artist) {
-        warn(
-            `No encontré ningún gif para "${artist}". Probé estas rutas:`,
-            [].concat(artistGifs[artist] || []),
-            `y las carpetas "${GIF_FOLDER}" y "${artistFolders[artist] || "-"}"`
-        );
-
-        if (!DEBUG || reportedMissingGifs.has(artist)) return;
-
-        reportedMissingGifs.add(artist);
-
-        showStatus(
-            `No encontré el gif de ${artist}. Ponelo en ${GIF_FOLDER}/ o en ` +
-            `${artistFolders[artist] || "su carpeta"}/ (mirá la consola)` +
-            (location.protocol === "file:" ? ". Abriendo con file:// solo prueba nombres exactos: usá el servidor." : "")
-        );
-    }
-
-    function hideArtistGif() {
-        clearTimeout(gifTimer);
-
-        if (songGif) {
-            songGif.classList.remove("show");
-        }
-    }
-
-    async function showArtistGif(artist) {
-        if (!songGif || !songGifImg) return;
-
-        // Solo PH0NK1DD usa el GIF de artista; el resto conserva su portada.
-        if (artist !== "PH0NK1DD") {
-            hideArtistGif();
-            if (document.body.classList.contains("player-mini")) {
-                updatePlayerArt();
-            }
-            return;
-        }
-
-        const token = ++gifToken;
-
-        hideArtistGif();
-
-        const gifUrl = await resolveGifUrl(artist);
-
-        // Si mientras buscaba cambió otra vez la canción, este gif ya no corresponde.
-        if (token !== gifToken) return;
-
-        if (!gifUrl) {
-            reportMissingGif(artist);
-            return;
-        }
-
-        if (document.body.classList.contains("player-mini") && playerArt && playerArtImage) {
-            playerArtImage.onload = null;
-            playerArtImage.onerror = null;
-            playerArtImage.src = `${gifUrl}?t=${Date.now()}`;
-            playerArtImage.alt = `GIF de ${artist}`;
-            playerArt.hidden = false;
-
-            clearTimeout(gifTimer);
-            gifTimer = setTimeout(() => {
-                updatePlayerArt();
-            }, GIF_DURATION);
-
-            log("Mostrando gif cerrado de", artist, "→", fileNameOf(gifUrl));
-            return;
-        }
-
-        songGifImg.onload = () => {
-            if (token !== gifToken) return;
-
-            songGif.classList.add("show");
-
-            clearTimeout(gifTimer);
-            gifTimer = setTimeout(hideArtistGif, GIF_DURATION);
-        };
-
-        songGifImg.onerror = () => {
-            if (token !== gifToken) return;
-
-            warn("El gif existe pero no se pudo mostrar:", gifUrl);
-            hideArtistGif();
-        };
-
-        // El ?t=... hace que el gif arranque de cero cada vez.
-        songGifImg.src = `${gifUrl}?t=${Date.now()}`;
-
-        log("Mostrando gif de", artist, "→", fileNameOf(gifUrl));
-    }
 
 
     /* ==========================================
@@ -866,17 +599,20 @@
 
         const song = playlist[currentSong];
         if (song.artist === "PH0NK1DD") {
-            playerArtImage.src = `${toUrl("src/gifs/ph0nk1dd.gif")}?t=${Date.now()}`;
-            playerArtImage.alt = "Imagen de PH0NK1DD";
+            const phonkBackground = toUrl("src/gifs/ph0nk1dd.gif");
+            playerArtImage.src = phonkBackground;
+            playerArtImage.alt = "GIF de PH0NK1DD";
             playerArt.hidden = false;
+            player.style.setProperty("--player-background", `url("${phonkBackground}")`);
             if (artistDiscImage) {
-                artistDiscImage.src = `${toUrl("src/gifs/ph0nk1dd.gif")}?t=${Date.now()}`;
+                artistDiscImage.src = phonkBackground;
                 artistDiscImage.alt = "GIF de PH0NK1DD";
             }
         } else if (song.cover) {
             playerArtImage.src = toUrl(song.cover);
             playerArtImage.alt = `Portada grande de ${song.artist}`;
             playerArt.hidden = false;
+            player.style.setProperty("--player-background", `url("${toUrl(song.cover)}")`);
             if (artistDiscImage) {
                 artistDiscImage.src = toUrl(song.cover);
                 artistDiscImage.alt = `Portada de ${song.artist}`;
@@ -884,6 +620,7 @@
         } else {
             playerArtImage.removeAttribute("src");
             playerArt.hidden = true;
+            player.style.removeProperty("--player-background");
             if (artistDiscImage) artistDiscImage.removeAttribute("src");
         }
     }
@@ -897,7 +634,11 @@
             document.body.classList.remove("qa-maximized", "player-mini");
             document.body.classList.add("mobile-player-open");
             if (artistDisc) artistDisc.hidden = true;
-            if (mobilePlayerCloseBtn) mobilePlayerCloseBtn.hidden = false;
+            if (mobilePlayerCloseBtn) mobilePlayerCloseBtn.hidden = true;
+            if (musicPrompt) {
+                musicPrompt.hidden = mobilePromptShown;
+                mobilePromptShown = true;
+            }
             updatePlayerArt();
 
             if (qaSection) {
@@ -923,7 +664,9 @@
 
         document.body.classList.toggle("player-mini", mini);
         document.body.classList.remove("qa-maximized");
-        if (artistDisc) artistDisc.hidden = true;
+        if (artistDisc) {
+            artistDisc.hidden = !mini;
+        }
         updatePlayerArt();
 
         if (qaSection) {
@@ -951,6 +694,7 @@
         document.body.classList.remove("player-mini");
         document.body.classList.remove("mobile-player-open");
         if (mobilePlayerCloseBtn) mobilePlayerCloseBtn.hidden = true;
+        if (musicPrompt) musicPrompt.hidden = true;
         document.body.classList.add("qa-maximized");
         if (qaSection) qaSection.setAttribute("aria-hidden", "false");
         if (artistDisc) {
@@ -963,7 +707,23 @@
     expandBtn.addEventListener("click", () => setMiniMode(false));
     mobilePlayerCloseBtn?.addEventListener("click", maximizeQaMode);
     qaCloseBtn?.addEventListener("click", maximizeQaMode);
-    artistDisc?.addEventListener("click", () => setMiniMode(true));
+    artistDisc?.addEventListener("click", () => {
+        if (window.matchMedia("(max-width: 700px)").matches) {
+            if (document.body.classList.contains("mobile-player-open")) {
+                maximizeQaMode();
+            } else {
+                setMiniMode(true);
+            }
+        } else {
+            if (document.body.classList.contains("qa-maximized")) {
+                setMiniMode(true);
+            } else if (document.body.classList.contains("player-mini")) {
+                maximizeQaMode();
+            } else {
+                setMiniMode(true);
+            }
+        }
+    });
 
 
     /* ==========================================
@@ -1013,8 +773,6 @@
 
         updatePlaylistUI();
 
-        // El gif del artista se muestra apenas la canción empieza a sonar (evento "playing").
-        gifPending = true;
 
         if (autoplay) {
             safePlay();
@@ -1130,14 +888,6 @@
     audio.addEventListener("play", updatePlayButton);
     audio.addEventListener("pause", updatePlayButton);
 
-    // Canción nueva que empezó a sonar → gif del artista.
-    audio.addEventListener("playing", () => {
-        if (!gifPending) return;
-
-        gifPending = false;
-
-        showArtistGif(playlist[currentSong].artist);
-    });
 
 
     /* ==========================================
@@ -1406,7 +1156,6 @@
 
         console.log("Soporte mp3 del navegador:", audio.canPlayType("audio/mpeg") || "NO");
         console.log("Sección de preguntas:", qaSection ? "OK" : "FALTA #qa-section");
-        console.log("Overlay de gif:", songGif && songGifImg ? "OK" : "FALTA #song-gif");
 
         let problems = 0;
 
@@ -1444,23 +1193,6 @@
 
         console.table(songRows);
 
-        // Gifs de los artistas (usa la misma búsqueda que usa el reproductor)
-        const gifRows = [];
-
-        for (const artist of new Set(playlist.map((song) => song.artist))) {
-            const gifUrl = await resolveGifUrl(artist);
-
-            gifRows.push({
-                artista: artist,
-                gif: gifUrl ? "OK" : "NO ENCONTRADO",
-                archivo: gifUrl ? fileNameOf(gifUrl) : "-"
-            });
-
-            if (!gifUrl) problems++;
-        }
-
-        console.table(gifRows);
-
         // Imágenes del slideshow
         const brokenSlides = [...document.querySelectorAll(".slide img")]
             .filter((img) => img.complete && img.naturalWidth === 0)
@@ -1480,7 +1212,7 @@
         }
 
         console.groupEnd();
-        return { songRows, gifRows };
+        return { songRows };
     }
 
     if (DEBUG) {
@@ -1497,8 +1229,6 @@
         setMiniMode,
         openPlaylist,
         closePlaylist,
-        showArtistGif,
-        resolveGifUrl,
         runDiagnostics
     };
 
@@ -1659,10 +1389,13 @@
     initQaBackground();
     renderPlaylist();
 
-    // Busca los gifs de antemano para que aparezcan al instante.
-    new Set(playlist.map((song) => song.artist)).forEach((artist) => resolveGifUrl(artist));
-
     loadSong(0);
+
+    if (window.matchMedia("(max-width: 700px)").matches) {
+        maximizeQaMode();
+    } else if (artistDisc) {
+        artistDisc.hidden = true;
+    }
 
     updatePlayButton();
 

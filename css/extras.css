@@ -90,7 +90,37 @@ body.player-mini #close-player-btn {
 
 body.player-mini .qa-close-btn,
 body.qa-maximized .qa-close-btn {
-    display: grid;
+    display: none !important;
+}
+
+#close-player-btn,
+.qa-close-btn,
+.mobile-player-close-btn {
+    display: none;
+}
+
+body:not(.qa-maximized):not(.player-mini) #close-player-btn {
+    display: inline-grid;
+    position: absolute;
+    z-index: 20;
+    right: 6px;
+    top: 6px;
+    width: 32px;
+    height: 32px;
+    border: 2px solid rgba(255, 255, 255, .88);
+    border-radius: 50%;
+    background: rgba(74, 63, 145, .88);
+    color: #fff;
+    box-shadow: 2px 3px 0 rgba(30, 31, 89, .38);
+}
+
+body.qa-maximized #artist-disc,
+body.player-mini #artist-disc {
+    display: block;
+}
+
+body:not(.qa-maximized):not(.player-mini) #artist-disc {
+    display: none;
 }
 
 
@@ -684,9 +714,9 @@ body.qa-maximized .qa-item.qa-active {
 
 .qa-option-selected,
 .qa-option[aria-checked="true"] {
-    border-color: #ed83a9;
-    background: #ffe1ef;
-    color: #6a3970;
+    border-color: #55c9ff;
+    background: #d8edf3;
+    color: #45458e;
 }
 
 @keyframes qaIn {
@@ -703,22 +733,7 @@ body.qa-maximized .qa-item.qa-active {
 
 @media (max-width: 700px) {
     .mobile-player-close-btn {
-        position: fixed;
-        z-index: 80;
-        top: calc(env(safe-area-inset-top, 0px) + 12px);
-        right: 14px;
-        width: 40px;
-        height: 40px;
-        display: grid;
-        place-items: center;
-        border: 2px solid rgba(255, 255, 255, .82);
-        border-radius: 50%;
-        background: rgba(74, 63, 145, .88);
-        box-shadow: 3px 4px 0 rgba(30, 31, 89, .38);
-        color: #fff;
-        font: 700 24px/1 system-ui, sans-serif;
-        cursor: pointer;
-        pointer-events: auto;
+        display: none;
     }
 
     .mobile-player-close-btn[hidden] {
@@ -747,7 +762,8 @@ body.qa-maximized .qa-item.qa-active {
         border: 0;
         border-radius: 0;
         background:
-            linear-gradient(155deg, rgba(57, 68, 158, .96), rgba(125, 59, 142, .94)),
+            linear-gradient(155deg, rgba(57, 68, 158, .82), rgba(125, 59, 142, .78)),
+            url("../src/img/2578e20c9b551375832c2cbd87c94681.png") center / cover no-repeat,
             #39449e;
         box-shadow: none;
         backdrop-filter: blur(18px);
@@ -758,7 +774,7 @@ body.qa-maximized .qa-item.qa-active {
     body.mobile-player-open .track-info,
     body:not(.qa-maximized):not(.player-mini) .track-info {
         position: absolute;
-        top: calc(env(safe-area-inset-top, 0px) + 58px);
+        top: calc(env(safe-area-inset-top, 0px) + 92px);
         left: 20px;
         right: 20px;
         width: auto;
@@ -770,6 +786,21 @@ body.qa-maximized .qa-item.qa-active {
     body:not(.qa-maximized):not(.player-mini) .track-text {
         align-items: center;
         width: 100%;
+    }
+
+    body.mobile-player-open .music-prompt,
+    body:not(.qa-maximized):not(.player-mini) .music-prompt {
+        position: fixed;
+        z-index: 38;
+        left: 50%;
+        top: calc(env(safe-area-inset-top, 0px) + 18px);
+        transform: translateX(-50%);
+        width: max-content;
+        margin: 0;
+        max-width: 84%;
+        padding: 10px 14px;
+        font-size: clamp(16px, 4.5vw, 20px);
+        text-align: center;
     }
 
     body.mobile-player-open .track-title,
@@ -927,6 +958,42 @@ body.qa-maximized .qa-item.qa-active {
         top: auto;
         left: auto;
         right: auto;
+    }
+
+    body.qa-maximized .qa-section {
+        inset: 10px 10px 116px;
+        bottom: 116px;
+        padding: 18px 18px 12px;
+        overflow-y: auto;
+    }
+
+    body.qa-maximized .qa-list,
+    body.qa-maximized .qa-item.qa-active {
+        max-height: none;
+        width: 100%;
+    }
+
+    body.qa-maximized .qa-nav {
+        margin-top: 8px;
+        padding-right: 96px;
+    }
+
+    body.qa-maximized .artist-disc,
+    body.mobile-player-open .artist-disc {
+        right: 14px;
+        width: 88px;
+        height: 88px;
+    }
+
+    body.qa-maximized .artist-disc {
+        top: auto;
+        bottom: 14px;
+    }
+
+    body.mobile-player-open .artist-disc {
+        top: 14px;
+        bottom: auto;
+        display: none;
     }
 }
 
@@ -1125,55 +1192,6 @@ body.qa-maximized .qa-item.qa-active {
 }
 
 
-/* ==========================================
-   5. GIF DEL ARTISTA
-   Aparece en el centro de la pantalla un rato
-   cuando cambia la canción.
-========================================== */
-
-.song-gif {
-    position: fixed;
-    inset: 0;
-    z-index: 55;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-
-    opacity: 0;
-    transition: opacity .35s ease;
-    background: radial-gradient(circle at center, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 70%);
-}
-
-.song-gif.show {
-    opacity: 1;
-}
-
-.song-gif img {
-    position: static;
-    display: block;
-    object-fit: contain;
-    max-width: min(70vw, 520px);
-    max-height: 60vh;
-    width: auto;
-    height: auto;
-    border: 6px solid #fff;
-    border-radius: 16px;
-    box-shadow:
-        8px 9px 0 #6f2d86,
-        0 20px 60px rgba(0, 0, 0, .6);
-
-    scale: .85;
-    transition: scale .45s cubic-bezier(.2, 1.2, .3, 1);
-}
-
-.song-gif.show img {
-    scale: 1;
-}
-
-.song-gif img:not([src]) {
-    display: none;
-}
-
 .artist-disc[hidden] {
     display: none;
 }
@@ -1268,10 +1286,6 @@ body.qa-maximized .qa-item.qa-active {
         transition: none;
     }
 
-    .song-gif,
-    .song-gif img {
-        transition: none;
-    }
 }
 
 /* ==========================================
@@ -1360,5 +1374,42 @@ body.qa-maximized .qa-item.qa-active {
 
     body.player-mini .player-art img {
         border-width: 4px;
+    }
+}
+
+@media (max-width: 700px) {
+    body.qa-maximized .qa-section {
+        inset: 6px 6px 104px;
+        bottom: 104px;
+        max-height: calc(100dvh - 110px);
+        padding: 14px 14px 10px;
+        overflow-y: auto;
+    }
+
+    body.qa-maximized .qa-nav {
+        position: absolute;
+        left: 18px;
+        right: 116px;
+        bottom: 8px;
+        justify-content: flex-start;
+        margin: 0;
+        padding: 0;
+    }
+
+    body.qa-maximized .artist-disc {
+        top: auto;
+        right: 14px;
+        bottom: 14px;
+        width: 88px;
+        height: 88px;
+    }
+
+    body.mobile-player-open .artist-disc {
+        top: 14px;
+        right: 14px;
+        bottom: auto;
+        width: 88px;
+        height: 88px;
+        display: none;
     }
 }
