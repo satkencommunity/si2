@@ -161,6 +161,7 @@
 
     // Nuevos
     const closePlayerBtn = document.getElementById("close-player-btn");
+    const mobilePlayerCloseBtn = document.getElementById("mobile-player-close-btn");
     const expandBtn = document.getElementById("expand-btn");
     const qaSection = document.getElementById("qa-section");
     const qaCloseBtn = document.getElementById("qa-close-btn");
@@ -889,6 +890,30 @@
 
     function setMiniMode(mini) {
         const isMini = document.body.classList.contains("player-mini");
+        const isMobile = window.matchMedia("(max-width: 700px)").matches;
+
+        if (isMobile && mini) {
+            closePlaylist();
+            document.body.classList.remove("qa-maximized", "player-mini");
+            document.body.classList.add("mobile-player-open");
+            if (artistDisc) artistDisc.hidden = true;
+            if (mobilePlayerCloseBtn) mobilePlayerCloseBtn.hidden = false;
+            updatePlayerArt();
+
+            if (qaSection) {
+                qaSection.setAttribute("aria-hidden", "true");
+            }
+
+            (mobilePlayerCloseBtn || closePlayerBtn).focus({ preventScroll: true });
+            log("Reproductor móvil abierto");
+            return;
+        }
+
+        if (isMobile && !mini) {
+            document.body.classList.remove("mobile-player-open");
+            maximizeQaMode();
+            return;
+        }
 
         if (isMini === mini && !document.body.classList.contains("qa-maximized")) return;
 
@@ -924,6 +949,8 @@
     function maximizeQaMode() {
         closePlaylist();
         document.body.classList.remove("player-mini");
+        document.body.classList.remove("mobile-player-open");
+        if (mobilePlayerCloseBtn) mobilePlayerCloseBtn.hidden = true;
         document.body.classList.add("qa-maximized");
         if (qaSection) qaSection.setAttribute("aria-hidden", "false");
         if (artistDisc) {
@@ -934,6 +961,7 @@
 
     closePlayerBtn.addEventListener("click", maximizeQaMode);
     expandBtn.addEventListener("click", () => setMiniMode(false));
+    mobilePlayerCloseBtn?.addEventListener("click", maximizeQaMode);
     qaCloseBtn?.addEventListener("click", maximizeQaMode);
     artistDisc?.addEventListener("click", () => setMiniMode(true));
 
@@ -1085,6 +1113,7 @@
         // El ecualizador de la lista solo se mueve si está sonando.
         playlistPanel.classList.toggle("is-playing", !audio.paused);
         artistDisc?.classList.toggle("is-playing", !audio.paused);
+        playerArt?.classList.toggle("is-playing", !audio.paused);
     }
 
     async function toggleMusic() {
