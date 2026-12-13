@@ -14,7 +14,7 @@
            playerDebug.setMiniMode(true)
     ========================================== */
 
-    const DEBUG = true;
+    const DEBUG = false;
 
     const log = (...args) => {
         if (DEBUG) console.log("[player]", ...args);
@@ -31,6 +31,7 @@
     let statusTimer = null;
 
     function showStatus(message, isError = true) {
+        if (isError) return;
         let box = document.getElementById("player-status");
 
         if (!box) {
@@ -126,6 +127,7 @@
     const qaCloseBtn = document.getElementById("qa-close-btn");
     const artistDisc = document.getElementById("artist-disc");
     const artistDiscImage = document.getElementById("artist-disc-image");
+    const cornerDecoration = document.querySelector(".corner-decoration");
 
     const playlistBtn = document.getElementById("playlist-btn");
     const playlistPanel = document.getElementById("playlist-panel");
@@ -725,6 +727,31 @@
         }
     });
 
+    if (cornerDecoration) {
+        const cornerAudio = new Audio("src/audios/2d558847-cf36-4d2a-956b-fe45d6d95e4e (1).mp3");
+        cornerAudio.preload = "auto";
+
+        cornerDecoration.addEventListener("click", async () => {
+            if (!cornerAudio.paused) {
+                cornerAudio.pause();
+                cornerAudio.currentTime = 0;
+                cornerDecoration.classList.remove("is-playing");
+                return;
+            }
+
+            try {
+                await cornerAudio.play();
+                cornerDecoration.classList.add("is-playing");
+            } catch (error) {
+                warn("No se pudo reproducir el audio del icono:", error);
+            }
+        });
+
+        cornerAudio.addEventListener("ended", () => {
+            cornerDecoration.classList.remove("is-playing");
+        });
+    }
+
 
     /* ==========================================
        CARGAR CANCIÓN
@@ -830,7 +857,7 @@
             return;
         }
 
-        showStatus(`No se pudo cargar "${playlist[currentSong].name}": ${reason}. Mirá la consola (F12).`);
+        // No mostramos errores visuales; el recurso puede reintentar o cambiarse.
         updatePlayButton();
     });
 
@@ -1206,7 +1233,6 @@
         }
 
         if (problems > 0) {
-            showStatus(`Diagnóstico: ${problems} archivo(s) con problemas. Mirá la consola (F12).`);
         } else {
             console.log("Todo OK ✅");
         }
